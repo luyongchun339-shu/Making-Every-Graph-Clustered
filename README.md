@@ -1,9 +1,5 @@
 # Making-Every-Graph-Clustered
-Making Every Graph Clustered
 
-
-Making Every Graph Clustered
-Ao Fan, Liying Kang, and Yongchun Lu
 
 This repository contains the paper Making Every Graph Clustered and its Lean 4 formalization.
 Paper and formalization
