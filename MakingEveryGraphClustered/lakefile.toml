@@ -1,0 +1,14 @@
+name = "cluster_graphon_proof"
+version = "0.1.0"
+defaultTargets = ["ClusterAnalysis"]
+
+[[require]]
+name = "Graphon"
+git = "https://github.com/cameronfreer/graphon"
+rev = "9f7be59fa754d260a544b4cfd83d6a5b94f7552e"
+
+[[lean_lib]]
+name = "ClusterAnalysis"
+
+[[lean_lib]]
+name = "Clustered"

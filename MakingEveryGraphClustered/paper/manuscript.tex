@@ -1,0 +1,1426 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools,bm}
+\usepackage{booktabs,array,microtype,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Perfect stability for complete partite graphs},
+pdfsubject={Perfect stability for complete partite graphs with few or many singleton parts}}
+\usepackage{comment}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=0pt,topsep=3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}[theorem]{Problem}
+\numberwithin{equation}{section}
+
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dcut}{\delta_\square}
+\newcommand{\cutnorm}[1]{\|#1\|_\square}
+\newcommand{\Op}[1]{\textup{(O#1)}}
+\newcommand{\stage}[1]{\smallskip\noindent{\bfseries\boldmath #1}}
+
+
+\title{Making Every Graph Clustered}
+\author{
+Ao Fan\thanks{\scriptsize\raggedright School  of Mathematics and Statistics, Zhengzhou University, Zhengzhou, Henan 450001, China. Email fanaozzu@163.com}
+\and
+Liying Kang\thanks{\scriptsize\raggedright Department of Mathematics, Shanghai University, Shanghai, China, and Newtouch Center for Mathematics of Shanghai University, Shanghai, China. Email \texttt{lykang@shu.edu.cn}.}
+\and
+Yongchun Lu\thanks{\scriptsize\raggedright Department of Mathematics, Shanghai University, Shanghai, China. Email \texttt{luyongchun@shu.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\maketitle
+\vspace{-0.5cm}
+
+\begin{abstract}
+\setlength{\parskip}{0.4em}
+A cluster graph is a disjoint union of cliques, or equivalently, a graph with no induced copy of the three-vertex path $P_3$.  For a graph $G$ on $n$ vertices, let $\tau(G)$ be the minimum number of edge additions and deletions needed to turn $G$ into a cluster graph, and let $P(G)$ be the number of induced copies of $P_3$ in $G$. We show that $\tau(G)^2\le nP(G)$, and that the constant $1$ is best possible. Although computing $\tau(G)$ is NP-hard, we give a deterministic algorithm that, in time $O(n^5)$, turns $G$ into a cluster graph using at most $\sqrt{nP(G)}$ edge modifications. Both results follow from an exact counting identity for four local operations on a vertex partition. Let $G_n$ be a graph on $n$ vertices with $\tau(G_n)=(\delta+o(1))n^2$, where $\delta>0$ is a constant. Then $\tau(G_n)^2=(1+o(1))\,nP(G_n)$ if and only if $\delta=1/(4k)$ for some integer $k\ge1$ and, up to $o(n^2)$ edge modifications, $G_n$ is a disjoint union of $k$ quasirandom graphs of density $1/2$ with asymptotically equal orders. The proof uses a graphon analogue of the identity.
+\end{abstract}
+
+\section{Introduction}\label{sec:introduction}
+All graphs in this paper are finite and simple. A \emph{cluster graph} is a disjoint union of cliques. How many edges must be added to or deleted from a given graph $G$ in order to turn it into a cluster graph? We denote the minimum number of such edge modifications by $\tau(G)$. Formally, let $G$ be a graph on $n$ vertices. For a partition $\cP$ of $V(G)$, let $K_{\cP}$ be the cluster graph on $V(G)$ whose components are the cliques on the blocks of $\cP$. Define
+\[
+\cost_G(\cP)=|E(G)\triangle E(K_{\cP})|,
+\qquad
+\tau(G)=\min_{\cP}\cost_G(\cP),
+\]
+where the minimum is over all partitions $\cP$ of $V(G)$.
+
+
+The problem of determining $\tau(G)$ has been raised independently in several areas. Zahn~\cite{Z} posed it in 1964 as the problem of approximating a symmetric relation by an equivalence relation. In the theory of social networks, Davis~\cite{D} extended the structural balance theory of Cartwright and Harary~\cite{CH} by calling a signed graph \emph{clusterable} if its vertices can be partitioned into clusters so that all edges inside clusters are positive and all edges between different clusters are negative. In this setting, $\tau(G)$ is the minimum number of signs that must be changed to make the complete signed graph with positive part $G$ clusterable. In computational biology, the problem arose in the clustering of gene expression data~\cite{BSY}, where it became known as \emph{cluster editing}~\cite{SST}, and in machine learning it was introduced by Bansal, Blum and Chawla~\cite{BBC} under the name \emph{correlation clustering}. 
+
+Computing $\tau(G)$ is NP-hard~\cite{BBC,KM,SST} and even APX-hard~\cite{CGuW}, and a long line of work has been devoted to approximation algorithms. The first constant-factor approximation was given in~\cite{BBC}. The ratio was improved to $4$ in~\cite{CGuW} and to $3$ by the randomized pivot algorithm of Ailon, Charikar and Newman~\cite{ACN}, who also obtained the ratio $5/2$. It was then lowered to $2.06$~\cite{CMSY}, and more recently below $2$~\cite{CLN}, to $1.73+\varepsilon$ for every fixed $\varepsilon>0$~\cite{CLLN} and below $1.5$~\cite{CCLLNV}. The problem has also been studied extensively from the point of view of parameterized complexity (see~\cite{CM,FKPPV,GGHN}).
+
+
+Let $P_3$ be the path on three vertices, and let $P(G)$ be the number of three-element sets $T\subseteq V(G)$ with $G[T]\cong P_3$. One can check that a graph is a cluster graph if and only if it contains no induced copy of $P_3$. Hence  induced copies of $P_3$ are at the heart of most algorithms for the problem (see~\cite{ACN,GGHN,LPS}). Unlike $\tau(G)$, the number $P(G)$ can be computed in polynomial time by inspecting all triples of vertices. This leads to the question studied in this paper. How large can $\tau(G)$ be for a graph $G$ with a given number of induced copies of $P_3$? 
+
+This is a question related to the induced removal lemma. The triangle removal lemma of Ruzsa and Szemer\'edi~\cite{RSz} and its extension to induced subgraphs by Alon, Fischer, Krivelevich and Szegedy~\cite{AFKS} are fundamental results of extremal graph theory, and they are closely tied to the theory of property testing for dense graphs initiated by Goldreich, Goldwasser and Ron~\cite{GGR}. The induced removal lemma~\cite{AFKS} states that for every graph $H$ and every $\varepsilon>0$ there is $c_H(\varepsilon)>0$ such that every graph on $n$ vertices that cannot be made induced $H$-free by fewer than $\varepsilon n^2$ edge modifications contains at least $c_H(\varepsilon)n^{|V(H)|}$ induced copies of $H$. For $H=P_3$ it says that $\tau(G)\ge\varepsilon n^2$ implies $P(G)\ge c_{P_3}(\varepsilon)n^3$.  For this graph, Goldreich and Ron~\cite[Proposition~4.10]{GR}  later showed that the largest admissible value of $c_{P_3}(\varepsilon)$ is $\Theta(\varepsilon^2)$. In other words, there is an absolute constant $C$ such that $\tau(G)^2\le CnP(G)$ for every graph $G$ on $n$ vertices.
+Our first result shows that the optimal constant $C$ is $1$.
+
+\begin{theorem}\label{thm:main}
+Every graph $G$ on $n$ vertices satisfies
+\begin{equation}\label{eq:main}
+\tau(G)^2\le nP(G).
+\end{equation}
+Equality holds if and only if $G$ is a cluster graph. Moreover, the constant $1$ is best possible.% that is, for every $c<1$ there exist $n$ and a graph $G$ on $n$ vertices such that $\tau(G)^2>c\,nP(G)$.
+\end{theorem}
+
+In the terminology of the removal lemma, Theorem~\ref{thm:main} says that one can take $c_{P_3}(\varepsilon)=\varepsilon^2$. That is, every graph on $n$ vertices that cannot be turned into a cluster graph by fewer than $\varepsilon n^2$ edge modifications contains at least $\varepsilon^2n^3$ induced copies of $P_3$. 
+
+Although computing $\tau(G)$ is NP-hard, the bound of Theorem~\ref{thm:main} is algorithmic.
+
+\begin{theorem}\label{thm:algorithm}
+There is a deterministic algorithm that, given a graph $G$ on $n$ vertices, finds in time $O(n^5)$ a partition $\cP$ of $V(G)$ with $\cost_G(\cP)^2\le nP(G)$.
+\end{theorem}
+
+ For a graph $G$ and sets $S,T\subseteq V(G)$, let $e_G(S,T)$ be the number of pairs $(x,y)\in S\times T$ with $xy\in E(G)$. Let $k\ge1$ be an integer, and let $(G_n)_{n\ge1}$ be a sequence of graphs with $|V(G_n)|=n$. We say that $(G_n)$ has \emph{property $\cQ_k$} if, for every sufficiently large $n$, there is a partition $V(G_n)=V_1\cup\dots\cup V_k$, which may depend on $n$, such that, as $n\to\infty$,
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item\label{Q:size} $|V_i|=(1/k+o(1))n$ for every $i$.
+\item\label{Q:between} $e_{G_n}(V_i,V_j)=o(n^2)$ for all $i\ne j$.
+\item\label{Q:inside} $\max_{S,T\subseteq V_i}\bigl|e_{G_n}(S,T)-\frac12|S||T|\bigr|=o(n^2)$ for every $i$.
+\end{enumerate}
+Condition~\ref{Q:inside} means that the graphs $G_n[V_i]$ are quasirandom with density $1/2$ in the sense of Chung, Graham and Wilson~\cite{CGW}. In other words, property $\cQ_k$ says that, up to $o(n^2)$ edge modifications, $G_n$ is a disjoint union of $k$ quasirandom graphs of density $1/2$ with asymptotically equal orders.
+
+
+Our third result describes the graphs for which \eqref{eq:main} is asymptotically an equality.%, in the range where $\tau(G)$ is quadratic in $n$.
+
+\begin{theorem}\label{thm:structure}
+Let $\delta>0$, and let $(G_n)_{n\ge1}$ be a sequence of graphs such that $|V(G_n)|=n$ and $\tau(G_n)=(\delta+o(1))n^2$. Then $\tau(G_n)^2=(1+o(1))\,nP(G_n)$ if and only if $\delta=1/(4k)$ for some integer $k\ge1$ and $(G_n)$ has property $\cQ_k$.
+\end{theorem}
+
+Theorem~\ref{thm:structure} characterizes all asymptotically extremal graphs for \eqref{eq:main} in this range and reveals a gap phenomenon. If $\tau(G_n)/n^2$ tends to a positive limit $\delta$, then \eqref{eq:main} can be asymptotically an equality only for $\delta\in\{\frac14,\frac18,\frac1{12},\dots\}$. Also, for each of these values, Theorem~\ref{thm:structure} characterizes all asymptotically extremal graphs.
+
+
+Theorem~\ref{thm:structure} leads to a natural extremal problem. Given $\tau(G)=(\delta+o(1))n^2$, what is the asymptotic minimum of $P(G)$? Our results determine this asymptotic minimum when $\delta=1/(4k)$ for some integer $k\ge1$. This problem is analogous to the clique density problem, which asks for the asymptotic minimum number of copies of $K_r$ in a graph with a given edge density. The problem was solved for triangles by Razborov~\cite{R}, for $K_4$ by Nikiforov~\cite{N}, and for general cliques by Reiher~\cite{Re}. The minimum is asymptotically attained by complete multipartite graphs in which all parts except possibly one have the same size, and the remaining part is no larger. We will discuss our analogous extremal problem in detail in the final section.
+
+The paper is organized as follows. Section~\ref{pre} introduces four operations to modify a vertex partition and establishes a counting identity (see Lemma \ref{lem:identity}). In Section~\ref{sec:proofs}, we use this identity to prove Theorems~\ref{thm:main} and~\ref{thm:algorithm}. In particular, we determine the equality cases of \eqref{eq:main} and show that the constant $1$ is best possible using random graphs $G(n,1/2)$. Finally, in Section~\ref{sec:structure}, we consider analogous operations for graphons and establish a corresponding identity (see Subsection~\ref{sec:equality}). Using this identity, we characterize the equality cases for graphons and then transfer the result to finite graphs to prove Theorem~\ref{thm:structure}.
+
+
+\section{Preliminaries}\label{pre}
+
+
+Throughout this section, let $G$ be a graph on $n\ge1$ vertices. For $v\in V(G)$, let $N_G(v)$ denote the neighborhood of $v$ in $G$. For a partition $\cP$ of $V(G)$, let $C_v$ be the block of $\cP$ containing $v$. Let $D$ be the graph on $V(G)$ with edge set $E(G)\triangle E(K_{\cP})$. %A pair $xy$ is an edge of $D$ if $x$ and $y$ are adjacent in $G$ and lie in different blocks, or are nonadjacent and lie in the same block. 
+Thus $\cost_G(\cP)=|E(D)|$. Let $d_D(v)$ be the degree of $v$ in $D$, and let $a$ be the number of edges of $D$ whose ends lie in the same block.
+
+
+\noindent{\textbf{Four operations.}}
+For a vertex $v$, let
+\[
+X_v=N_G(v)\setminus C_v,
+\qquad
+Z_v=C_v\setminus\bigl(N_G(v)\cup\{v\}\bigr).
+\]
+These are the neighbours of $v$ in $D$ outside and inside $C_v$, so $d_D(v)=|X_v|+|Z_v|$. We consider four operations on $\cP$ at $v$.
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item\label{op:new} Move all vertices of $X_v$ into a new block.
+\item\label{op:join} Move all vertices of $X_v$ into $C_v$.
+\item\label{op:split} Split every block $C\ne C_v$ into two blocks $C\cap N_G(v)$ and $C\setminus N_G(v)$.
+\item\label{op:single} Move each vertex of $Z_v$ into a separate block of size one.
+\end{enumerate}
+For $j\in\{1,2,3,4\}$, let $\cP_j(v)$ be the partition obtained from $\cP$ by operation \Op{$j$} at $v$, and let
+\[
+\Delta_j(v)=\cost_G\bigl(\cP_j(v)\bigr)-\cost_G(\cP).
+\]
+
+%If $G$ is a cluster graph and $\cP$ is the partition into its components, then no operation changes $\cP$. In general, each operation removes one kind of disagreement between $\cP$ and the neighbourhood of $v$. Operations \Op1 and \Op2 gather the neighbours of $v$ that lie outside $C_v$, in a new block or in $C_v$. Operation \Op3 separates the neighbours of $v$ from the non-neighbours in every other block. Operation \Op4 removes the non-neighbours of $v$ from $C_v$.
+For a statement $A$, let $\ind_A=1$ if $A$ holds and $\ind_A=0$ otherwise.
+
+\begin{lemma}\label{lem:identity}
+For every graph $G$ and every partition $\cP$ of $V(G)$,
+\begin{equation}\label{eq:identity}
+\sum_{v\in V(G)}\bigl(\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)\bigr)
+=4P(G)-\sum_{v\in V(G)}d_D(v)^2-2a.
+\end{equation}
+\end{lemma}
+%No assumption on $\cP$ is made, and the right side does not involve the operations. Optimality of $\cP$ will enter only through the sign of the left side (Lemma~\ref{lem:local}).
+\begin{proof}
+We say that an operation \emph{changes} a pair of vertices if the two vertices lie in the same block before the operation and in different blocks after it, or vice versa. We prove the statement in four stages.
+
+\stage{Stage 1. Counting the pairs changed by each operation.}\\
+When an operation changes a pair $xy$, the contribution of $xy$ to the change in $\cost_G(\cP)$ is $1$ if $xy\notin E(D)$ and $-1$ if $xy\in E(D)$. Define
+\[
+s(xy)=
+\begin{cases}
+1, & \text{if } xy\notin E(D),\\
+-1, & \text{if } xy\in E(D).
+\end{cases}
+\] Then
+\begin{equation}\label{eq:signs}
+\Delta_j(v)=\sum_{xy}s(xy),
+\end{equation}
+where the sum is over the pairs changed by \Op{$j$} at $v$. Table~\ref{tab:pairs} lists the pairs changed by each operation at $v$. By \eqref{eq:signs}, each changed pair $xy$ contributes $s(xy)$ times its weight in the table to $\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)$. To evaluate the left side of \eqref{eq:identity}, we sum these contributions over all $v\in V(G)$. We consider pairs containing $v$ and pairs not containing $v$ separately.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lllll}
+\toprule
+Pair & Position & Changed by & Condition & Weight\\
+\midrule
+$vx$ & $x\notin C_v$ & \Op2 & $x\in N_G(v)$ & $1$\\
+$vx$ & $x\in C_v$ & \Op4 & $x\notin N_G(v)$ & $2$\\
+\addlinespace
+$xy$ & $x,y\in C_v$ & \Op4 & $\{x,y\}\not\subseteq N_G(v)$ & $2$\\
+$xy$ & $x\in C_v$, $y\notin C_v$ & \Op2 & $y\in N_G(v)$ & $1$\\
+$xy$ & $x,y\notin C_v$, $C_x=C_y$ & \Op1, \Op2, \Op3 & $|\{x,y\}\cap N_G(v)|=1$ & $3$\\
+$xy$ & $x,y\notin C_v$, $C_x\ne C_y$ & \Op1, \Op2 & $\{x,y\}\subseteq N_G(v)$ & $2$\\
+\bottomrule
+\end{tabular}
+\caption{Pairs changed by the operations at $v$. The weights are determined by the coefficients in \eqref{eq:identity}.}
+\label{tab:pairs}
+\end{table}
+
+
+\stage{Stage 2. Computing the contribution of pairs containing $v$.}\\
+By the first two rows of Table~\ref{tab:pairs}, these are the pairs $vx$ with $x\in X_v$, changed by \Op2, and the pairs $vx$ with $x\in Z_v$, changed by \Op4. All of them are edges of $D$. Since $\sum_{v\in V(G)}|Z_v|=2a$, their total contribution to the left side of \eqref{eq:identity} is
+\begin{equation}\label{eq:contribution-containing}
+-\sum_{v\in V(G)}\bigl(|X_v|+2|Z_v|\bigr)
+=-\sum_{v\in V(G)}d_D(v)-\sum_{v\in V(G)}|Z_v|
+=-2|E(D)|-2a.
+\end{equation}
+
+\stage{Stage 3. Computing the contribution of pairs not containing $v$.}\\
+For each $v\in V(G)$, a pair of vertices not containing $v$ forms a three-element set together with $v$. Thus, as $v$ ranges over $V(G)$, each three-element set $T=\{x,y,z\}$ arises in three ways, namely from the pair $yz$ at $x$, the pair $xz$ at $y$, and the pair $xy$ at $z$. Let $c(T)$ be the sum of the contributions of these three pairs under the corresponding operations to the left side of \eqref{eq:identity}. We deduce that
+\begin{equation}\label{eq:triple}
+c(T)=4\cdot\ind_{\{G[T]\cong P_3\}}-2\binom{|E(D[T])|}{2}.
+\end{equation}
+
+By the last four rows of Table~\ref{tab:pairs}, $c(T)$ depends only on $G[T]$ and the partition of $T$ induced by $\cP$. We verify \eqref{eq:triple} by considering whether $x,y,z$ lie in one, two or three blocks of $\cP$. Let $p=\ind_{\{xy\in E(G)\}}$, $q=\ind_{\{xz\in E(G)\}}$ and $r=\ind_{\{yz\in E(G)\}}$. Then
+\begin{equation}\label{eq:triple-indicator}
+h:=\ind_{\{G[T]\cong P_3\}}=pq(1-r)+pr(1-q)+qr(1-p).
+\end{equation}
+
+{\bfseries Case 1. All three vertices lie in the same block.} Since \Op1, \Op2 and \Op3 at $x$ do not separate vertices in $C_x$, only \Op4 at $x$ can change the pair $yz$. More precisely, by the definition of \Op4, the pair $yz$ is changed if and only if $y\in Z_x$ or $z\in Z_x$, that is, $pq=0$. Since $y$ and $z$ lie in the same block, we have $s(yz)=2r-1$. As \Op4 has weight $2$, the contribution of $yz$ under the operations at $x$ is $2(2r-1)(1-pq)$. Summing over the three vertices and using \eqref{eq:triple-indicator} gives
+\[
+\begin{aligned}
+c(T)&=2\bigl((2r-1)(1-pq)+(2q-1)(1-pr)+(2p-1)(1-qr)\bigr)\\[2mm]
+&=4h-(3-p-q-r)(2-p-q-r).
+\end{aligned}
+\]
+Moreover, $|E(D[T])|=3-p-q-r$. Hence\eqref{eq:triple} holds.
+
+
+
+{\bfseries Case 2. Exactly two vertices lie in the same block.} By symmetry, we may assume that $x,y$ lie in one block and $z$ lies in another.
+
+We first consider the contribution of the pair $yz$ under the operations at $x$. Since \Op1, \Op3 and \Op4 at $x$ do not move $y$ and $z$ into the same block, only \Op2 at $x$ can change the pair $yz$. This happens if and only if $z\in X_x$, that is, $q=1$. Since $y$ and $z$ lie in different blocks, we have $s(yz)=1-2r$. As \Op2 has weight $1$, the contribution of $yz$ under the operations at $x$ is $q(1-2r)$. Similarly, the contribution of $xz$ under the operations at $y$ is $r(1-2q)$.
+
+We next consider the contribution of the pair $xy$ under the operations at $z$. Since $x,y\notin C_z$, operation \Op4 at $z$ does not affect the pair $xy$. Each of \Op1, \Op2 and \Op3 at $z$ separates $x$ and $y$ if and only if exactly one of them belongs to $X_z$, that is, $q\ne r$. The indicator of this condition is $q+r-2qr$. Since $x$ and $y$ lie in the same block, we have $s(xy)=2p-1$. As each of \Op1, \Op2 and \Op3 has weight $1$, the contribution of $xy$ under the operations at $z$ is $3(2p-1)(q+r-2qr)$. Summing the three contributions and using \eqref{eq:triple-indicator} gives
+\[
+\begin{aligned}
+c(T)&=q(1-2r)+r(1-2q)+3(2p-1)(q+r-2qr)\\[2mm]
+&=4h-(1-p+q+r)(-p+q+r).
+\end{aligned}
+\]
+Together with $|E(D[T])|=1-p+q+r$, we obtain \eqref{eq:triple}.
+
+
+{\bfseries Case 3. All three vertices lie in different blocks.} We first consider the contribution of the pair $yz$ under the operations at $x$. Since \Op3 and \Op4 at $x$ do not move vertices from different blocks into the same block, only \Op1 and \Op2 at $x$ can change the pair $yz$. By the definitions of \Op1 and \Op2, the pair $yz$ is changed by each of these two operations if and only if $y,z\in X_x$, that is, $p=q=1$. Since $y$ and $z$ lie in different blocks, we have $s(yz)=1-2r$. As both \Op1 and \Op2 have weight $1$, the contribution of $yz$ under the operations at $x$ is $2pq(1-2r)$. By symmetry, the contribution of $xz$ under the operations at $y$ is $2pr(1-2q)$, and that of $xy$ under the operations at $z$ is $2qr(1-2p)$. Summing the three contributions and using \eqref{eq:triple-indicator} gives
+\[
+\begin{aligned}
+c(T)&=2\bigl(pq(1-2r)+pr(1-2q)+qr(1-2p)\bigr)\\[2mm]
+&=4h-(p+q+r)(p+q+r-1).
+\end{aligned}
+\]
+Since $|E(D[T])|=p+q+r$, we obtain \eqref{eq:triple}.
+
+We now sum $c(T)$ over all three-element subsets of $V(G)$. Two edges of $D$ with a common end lie in exactly one three-element set, and two distinct edges of $D[T]$ always have a common end. Hence
+\begin{equation}\label{eq:wedge-count}
+\sum_{T\in\binom{V(G)}{3}}\binom{|E(D[T])|}{2}
+=\sum_{v\in V(G)}\binom{d_D(v)}{2}.
+\end{equation}
+By \eqref{eq:triple} and \eqref{eq:wedge-count}, the total contribution of pairs not containing $v$ over all $v\in V(G)$ to the left side of \eqref{eq:identity} is
+\begin{equation}\label{eq:contribution-not-containing}
+\sum_{T\in\binom{V(G)}{3}}c(T)
+=4P(G)-\sum_{v\in V(G)}d_D(v)(d_D(v)-1).
+\end{equation}
+
+\stage{Stage 4. Summation.}\\
+Adding the contributions in \eqref{eq:contribution-containing} and \eqref{eq:contribution-not-containing}, one can check that the left side of \eqref{eq:identity} equals
+\begin{align*}
+-2|E(D)|-2a+4P(G)-\sum_{v\in V(G)}d_D(v)(d_D(v)-1)=4P(G)-\sum_{v\in V(G)}d_D(v)^2-2a,
+\end{align*}
+where the equality follows from $\sum_{v\in V(G)}d_D(v)=2|E(D)|$. The result follows.
+\end{proof}
+
+
+\section{Proofs of Theorems~\ref{thm:main} and~\ref{thm:algorithm}}\label{sec:proofs}
+
+In this section, we will prove Theorems~\ref{thm:main} and~\ref{thm:algorithm}.
+
+\begin{lemma}\label{lem:decomposition}
+For every partition $\cP$ of $V(G)$, we have
+\begin{equation}\label{eq:decomposition}
+\begin{aligned}
+nP(G)-\cost_G(\cP)^2=\frac n4\Biggl(&\sum_{v\in V(G)}\bigl(\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)\bigr)\\
+&+\sum_{v\in V(G)}\left(d_D(v)-\frac{2\cost_G(\cP)}n\right)^2+2a\Biggr).
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\cost_G(\cP)=|E(D)|$, we obtain
+\begin{equation}\label{eq:degree-sum}
+\sum_{v\in V(G)}d_D(v)=2\cost_G(\cP).
+\end{equation}
+Recall that $\sum_{i=1}^n(x_i-\bar{x})^2=\sum_{i=1}^n x_i^2-n\bar{x}^2$, where $\bar{x}=\sum_{i=1}^n x_i/n$. By this identity and \eqref{eq:degree-sum},
+\begin{equation}\label{eq:local-variance}
+\sum_{v\in V(G)}d_D(v)^2-\frac{4\cost_G(\cP)^2}n
+=\sum_{v\in V(G)}\left(d_D(v)-\frac{2\cost_G(\cP)}n\right)^2.
+\end{equation}
+By Lemma~\ref{lem:identity},
+\begin{equation}\label{eq:local-identity}
+4P(G)-\sum_{v\in V(G)}d_D(v)^2
+=\sum_{v\in V(G)}\bigl(\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)\bigr)+2a.
+\end{equation}
+Adding \eqref{eq:local-variance} and \eqref{eq:local-identity} and multiplying by $n/4$ gives \eqref{eq:decomposition}.
+\end{proof}
+
+We call $\cP$ \emph{locally optimal} if $\Delta_j(v)\ge0$ for every vertex $v$ and every $j\in\{1,2,3,4\}$. A partition $\cP$ with $\cost_G(\cP)=\tau(G)$ is locally optimal.
+
+
+\begin{lemma}\label{lem:local}
+If $\cP$ is locally optimal, then
+\begin{equation}\label{eq:local-bounds}
+\frac4n\cost_G(\cP)^2\le\sum_{v\in V(G)}d_D(v)^2\le4P(G)-2a.
+\end{equation}
+In particular, $\cost_G(\cP)^2\le nP(G)$.
+\end{lemma}
+
+\begin{proof}
+By the Cauchy--Schwarz inequality and \eqref{eq:degree-sum}, we have
+\[
+\sum_{v\in V(G)}d_D(v)^2
+\ge\frac1n\left(\sum_{v\in V(G)}d_D(v)\right)^2
+=\frac4n\cost_G(\cP)^2.
+\]
+Since $\cP$ is locally optimal, $\Delta_j(v)\ge0$ for every $v\in V(G)$ and $j\in\{1,2,3,4\}$. Hence Lemma~\ref{lem:identity} gives
+\[
+\sum_{v\in V(G)}d_D(v)^2\le4P(G)-2a.
+\]
+This proves \eqref{eq:local-bounds}. Since $a\ge0$, it follows from \eqref{eq:local-bounds} that $\cost_G(\cP)^2\le nP(G)$.
+\end{proof}
+
+Now, we give a proof of Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:local}, applied to a partition $\cP$ with $\cost_G(\cP)=\tau(G)$, gives \eqref{eq:main}.
+
+Now, we give a proof of the second statement.
+If $G$ is a cluster graph, then $\tau(G)=P(G)=0$, and hence equality holds in \eqref{eq:main}. We now show that equality in \eqref{eq:main} implies that $G$ is a cluster graph. Suppose that $\tau(G)^2=nP(G)$, and let $\cP$ be a partition of $V(G)$ with $\cost_G(\cP)=\tau(G)$.
+Since $\cP$ is locally optimal and equality holds in \eqref{eq:main}, all terms on the right side of \eqref{eq:decomposition} are zero. Hence
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item\label{eq:a} $a=0$.
+\item\label{eq:b} $\Delta_j(v)=0$ for every $v\in V(G)$ and $j\in\{1,2,3,4\}$.
+\item\label{eq:c} $d_D(v)=2\tau(G)/n$ for every $v\in V(G)$.
+\end{enumerate}
+Suppose that $G$ is not a cluster graph. Then $\tau(G)>0$. By~\ref{eq:a}, every block is a clique of $G$. Hence the edges of $D$ are the edges of $G$ between different blocks, and $d_D(v)=|X_v|$. By~\ref{eq:c} and $\tau(G)>0$, $X_v\ne\emptyset$ for every $v\in V(G)$.
+
+
+Since every block of $\cP$ is a clique in $G$, each pair changed by \Op3 at $v$ contributes $1$ to $\Delta_3(v)$. By the definition of \Op3, for every $v\in V(G)$,
+\begin{equation}\label{eq:split-cost}
+\Delta_3(v)=\sum_{\substack{C\in\cP\\C\ne C_v}}|C\cap N_G(v)|\,|C\setminus N_G(v)|.
+\end{equation}
+By~\ref{eq:b}, $\Delta_3(v)=0$.  Thus, by \eqref{eq:split-cost}, every vertex $v$ is adjacent to either all or none of the vertices of each block $C\ne C_v$.
+
+Now fix a vertex $v\in V(G)$. For every $x\in X_v$, we have $C_x\ne C_v$ and $v\in C_v\cap N_G(x)$. By \eqref{eq:split-cost} and~\ref{eq:b} applied to $x$ and $C_v$, the vertex $x$ is adjacent to every vertex of $C_v$. Thus all pairs between $X_v$ and $C_v$ are edges of $G$. By the definitions of \Op1 and \Op2, the partition $\cP_2(v)$ is obtained from $\cP_1(v)$ by merging the blocks $X_v$ and $C_v$. Since $X_v\ne\emptyset$, we have
+\[
+\Delta_2(v)-\Delta_1(v)=\cost_G(\cP_2(v))-\cost_G(\cP_1(v))=-|X_v|\,|C_v|<0,
+\]
+which contradicts~\ref{eq:b}. Hence $G$ is a cluster graph.
+
+
+
+It remains to show that the constant $1$ is best possible. Let $G=G(n,1/2)$. We estimate $\tau(G)$ and $P(G)$ separately.
+
+We first estimate $\tau(G)$. Both deleting all edges and adding all missing edges turn $G$ into a cluster graph. Hence
+\begin{equation}\label{eq:random-tau-upper}
+\tau(G)\le\min\left\{|E(G)|,\binom n2-|E(G)|\right\}\le\frac12\binom n2.
+\end{equation}
+For the lower bound on $\tau(G)$, fix a partition $\cP$ of $V(G)$. Each pair of distinct vertices belongs to $E(G)\triangle E(K_{\cP})$ with probability $1/2$, independently of the other pairs. Thus $\cost_G(\cP)$ has the binomial distribution with parameters $\binom n2$ and $1/2$. Let $t=n^{3/2}\sqrt{\log n}$. By Hoeffding's inequality,
+\begin{equation}\label{eq:random-hoeffding}
+\Prb\Bigl(\cost_G(\cP)<\frac12\binom n2-t\Bigr)
+\le\exp\Bigl(-\frac{2t^2}{\binom n2}\Bigr)
+\le n^{-4n}.
+\end{equation}
+Since every partition of $V(G)$ can be represented by a function from $V(G)$ to $[n]$, there are at most $n^n$ partitions of $V(G)$. By the union bound and \eqref{eq:random-hoeffding},
+\begin{equation}\label{eq:random-union}
+\begin{aligned}
+\Prb\Bigl(\tau(G)<\frac12\binom n2-t\Bigr)
+&\le\sum_{\cP}\Prb\Bigl(\cost_G(\cP)<\frac12\binom n2-t\Bigr)\le n^n\cdot n^{-4n}=n^{-3n},
+\end{aligned}
+\end{equation}
+where the sum is over all partitions $\cP$ of $V(G)$. By \eqref{eq:random-tau-upper} and \eqref{eq:random-union}, we have, with probability tending to $1$,
+\begin{equation}\label{eq:random-tau}
+\tau(G)=(\frac14+o(1))n^2.
+\end{equation}
+
+We next estimate $P(G)$. For each $T\in\binom{V(G)}3$, let $I_T=\ind_{\{G[T]\cong P_3\}}$. Since $\Prb(I_T=1)=3/8$, we have
+\begin{equation}\label{eq:random-expectation}
+\E P(G)=\sum_{T\in\binom{V(G)}3}\E I_T
+=\frac38\binom n3.
+\end{equation}
+
+The random variables $I_T$ and $I_{T'}$ are independent whenever $|T\cap T'|\le1$. Hence $\operatorname{Cov}(I_T,I_{T'})=0$ in this case. Since $I_T,I_{T'}\in\{0,1\}$, we have $|\operatorname{Cov}(I_T,I_{T'})|\le1$. Therefore,
+\begin{align*}
+\Var P(G)=\sum_{T,T'\in\binom{V(G)}3}\!\!\operatorname{Cov}(I_T,I_{T'})=\sum_{\substack{T,T'\in\binom{V(G)}3\\|T\cap T'|\ge2}}\!\!\operatorname{Cov}(I_T,I_{T'})\le\binom n3\bigl(3(n-3)+1\bigr)=O(n^4).
+\end{align*}
+Together with Chebyshev's inequality, we have
+\begin{equation}\label{eq:random-chebyshev}
+\Prb\bigl(|P(G)-\E P(G)|\ge n^{5/2}\bigr)
+\le\frac{\Var P(G)}{n^5}=O(n^{-1}).
+\end{equation}
+By \eqref{eq:random-expectation} and \eqref{eq:random-chebyshev}, it follows that
+\begin{equation}\label{eq:random-P}
+P(G)=(\frac1{16}+o(1))n^3.
+\end{equation}
+Consequently, using \eqref{eq:random-tau} and \eqref{eq:random-P}, we obtain
+\[
+\frac{\tau(G)^2}{nP(G)}
+=\frac{(\frac14+o(1))^2}{\frac1{16}+o(1)}
+=1+o(1).
+\]
+This shows that the constant $1$ is best possible.
+\end{proof}
+
+Finally, we complete the proof of Theorem~\ref{thm:algorithm}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+We describe the algorithm, prove its correctness, and then analyze its running time.
+
+\medskip
+\noindent\textbf{The algorithm.} Fix an order of the pairs $(v,j)$ with $v\in V(G)$ and $j\in\{1,2,3,4\}$. Start with the partition $\cP=\{\{v\}:v\in V(G)\}$. In each round, perform the following steps.
+\begin{enumerate}
+    \item Examine the pairs $(v,j)$ in the fixed order and compute $\Delta_j(v)$.
+    \item If there is a pair with $\Delta_j(v)<0$, replace $\cP$ by $\cP_j(v)$ for the first such pair and start a new round.
+    \item If $\Delta_j(v)\geq 0$ for every pair $(v,j)$, stop and return $\cP$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Correctness.} The initial partition has cost $e(G)$. In each round in which the partition is modified, its cost decreases by at least one. Since the cost is a nonnegative integer, the algorithm terminates after at most $e(G)$ modifications. At termination, we have $\Delta_j(v)\geq 0$ for every $v\in V(G)$ and every $j\in\{1,2,3,4\}$. Thus the final partition $\cP$ is locally optimal. By Lemma~\ref{lem:local},
+\[
+    \cost_G(\cP)^2\leq nP(G),
+\]
+as required.
+
+\medskip
+\noindent\textbf{Running time.} We represent $G$ by its adjacency matrix and a partition by assigning a block label to each vertex. For each pair $(v,j)$, the partition $\cP_j(v)$ can be obtained in $O(n)$ time by scanning the vertices and updating their block labels. To compute its cost, we examine all unordered pairs of distinct vertices. A pair contributes one to the cost if it is a non-edge within a block or an edge between two different blocks, and zero otherwise. Hence computing $\Delta_j(v)$ takes $O(n^2)$ time.
+
+There are $4n$ pairs $(v,j)$ to examine in each round, so each round takes $O(n^3)$ time. Since the algorithm makes at most $e(G)$ modifications, the total number of rounds is at most $e(G)+1=O(n^2)$. Therefore, the total running time is $O(n^5)$.
+\end{proof}
+
+
+\section{Proofs of Theorem \ref{thm:structure}}\label{sec:structure}
+
+This section contains the proofs of Theorem~\ref{thm:structure}. Section~\ref{sec:graphons} defines the analogues of $P(G)$ and $\tau(G)$ for graphons. Section~\ref{sec:equality} determines the graphons for which the analogue of \eqref{eq:main} is an equality. Section~\ref{sec:transfer} transfers the result to graphs. 
+%Throughout the section, sums of the form $\sum_{i\ge1}$ are taken over all positive integers.
+
+\subsection{Graphons}\label{sec:graphons}
+
+For background on graph limits, we refer to~\cite{L}. Throughout, $(\Omega,\mu)$ denotes an atomless standard probability space. All sets and functions are assumed to be measurable. We write $\nu$ for the Lebesgue measure on $[0,1]$.
+A \emph{graphon} on $(\Omega,\mu)$ is a symmetric measurable function $W\colon\Omega^2\to[0,1]$. Given a graphon $W$, we can construct a random graph on vertices $u_1,\dots,u_m$ as follows. First, sample points $x_1,\dots,x_m$ independently according to $\mu$, with $x_i$ corresponding to vertex $u_i$. Conditional on the sampled points, each pair of distinct vertices $u_i,u_j$ is joined by an edge with probability $W(x_i,x_j)$, independently of all other pairs.
+Define
+\[\deg_W(x)=\int_\Omega W(x,y)\,d\mu(y),\]
+and
+\begin{equation}\label{eq:q-definition}
+q(W)=\frac12\int_{\Omega^3}W(x,y)W(x,z)\bigl(1-W(y,z)\bigr)\,d\mu(x)\,d\mu(y)\,d\mu(z).
+\end{equation}
+
+\paragraph{Partitions.}
+A \emph{fractional partition} of $\Omega$ is a sequence $f=(f_i)_{i\ge1}$ of functions $f_i\colon\Omega\to[0,1]$ such that $\sum_i f_i(x)\le1$ for almost every $x\in \Omega$. Conditional on the sampled points, assign each vertex $u_j$ to block $i$ with probability $f_i(x_j)$, or to a separate singleton block with probability $1-\sum_{i\ge1}f_i(x_j)$. These assignments are independent of one another and of the edge choices.
+
+For two sampled vertices corresponding to $x$ and $y$, the probability that they belong to the same block is
+\[
+K_f(x,y)=\sum_{i\ge1}f_i(x)f_i(y).
+\]To obtain the cluster graph determined by these blocks, we delete edges between different blocks and add missing edges within each block. Given two sampled points $x,y$, the corresponding vertices are adjacent and belong to different blocks with probability $W(x,y)(1-K_f(x,y))$. They are nonadjacent and belong to the same block with probability $(1-W(x,y))K_f(x,y)$. Hence, given $x$ and $y$, the probability that we need to add or delete an edge between the corresponding vertices to obtain the cluster graph is
+\[
+W(x,y)(1-K_f(x,y))+(1-W(x,y))K_f(x,y).
+\]Define the \emph{cost} of $f$ by
+\begin{equation}\label{eq:fcost}
+\begin{aligned}
+\cost_W(f)
+&=\frac12\int_{\Omega^2}W(x,y)\bigl(1-K_f(x,y)\bigr)\,d\mu(x)\,d\mu(y)+\frac12\int_{\Omega^2}\bigl(1-W(x,y)\bigr)K_f(x,y)\,d\mu(x)\,d\mu(y)\\[2mm]
+&=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)+\frac12\sum_{i\ge1}\int_{\Omega^2}\bigl(1-2W(x,y)\bigr)f_i(x)f_i(y)\,d\mu(x)\,d\mu(y).
+\end{aligned}
+\end{equation}
+Thus $\cost_W(f)$ is the graphon analogue of $\cost_G(\cP)/n^2$ infinite graphs. Clearly, \eqref{eq:fcost} converges absolutely, since $|1-2W(x,y)|\le1$ and $\sum_{i\ge1}(\int_\Omega f_i(x)\,d\mu(x))^2\le1$. Define $\tau(W)=\inf_f\cost_W(f)$, where the infimum is over all fractional partitions of $\Omega$. We call $f$ \emph{optimal} if $\cost_W(f)=\tau(W)$.
+
+A \emph{partition} of $\Omega$ is a fractional partition $f=(f_i)_{i\ge1}$ such that $f_i=\ind_{B_i}$ for some pairwise disjoint measurable sets $B_i\subseteq\Omega$. The sets $B_i$ of positive measure are called \emph{blocks}. Each vertex whose sampled point lies in $\Omega\setminus\bigcup_{i\ge1}B_i$ forms a singleton block. For such a partition, let $K=K_f=\sum_{i\ge1}\ind_{B_i\times B_i}$. Then $K(x,y)=1$ if $x$ and $y$ belong to the same set $B_i$, and $K(x,y)=0$ otherwise. Since $K$ takes only the values $0$ and $1$, we have
+\begin{equation}\label{eq:partition-cost-integrand}
+W(x,y)(1-K(x,y))+(1-W(x,y))K(x,y)=|W(x,y)-K(x,y)|.
+\end{equation}
+Thus, for $K=\sum_{i\ge1}\ind_{B_i\times B_i}$,  \eqref{eq:fcost} reduces by \eqref{eq:partition-cost-integrand} to
+\begin{equation}\label{eq:pcost}
+\cost_W(f)=\frac12\int_{\Omega^2}|W(x,y)-K(x,y)|\,d\mu(x)\,d\mu(y).
+\end{equation}
+
+
+\paragraph{Pullbacks.}
+We will show that a fractional partition of a graphon $W$ can be represented by a partition on a larger probability space, while preserving the values of $q(W)$ and $\tau(W)$. To do this, we first replace the original probability space by a larger one.
+Let $(\Omega',\mu')$ be another atomless standard probability space. A measurable map $\phi\colon\Omega'\to\Omega$ is called \emph{measure-preserving} if $\mu'(\phi^{-1}(A))=\mu(A)$ for every measurable set $A\subseteq\Omega$. Thus, if $x$ is sampled according to $\mu'$, then $\phi(x)$ has distribution $\mu$.
+
+For a graphon $W$ on $(\Omega,\mu)$, its \emph{pullback} along $\phi$ is the graphon $W^\phi$ on $(\Omega',\mu')$ defined by $W^\phi(x,y)=W(\phi(x),\phi(y))$ for $x,y\in\Omega'$.  Since $\phi$ is measure-preserving, $q(W^\phi)=q(W)$. We now show that 
+\begin{equation}\label{eq:pullback}
+\tau(W^\phi)=\tau(W).
+\end{equation}
+
+For every fractional partition $f=(f_i)_{i\ge1}$ of $\Omega$, the sequence $(f_i\circ\phi)_{i\ge1}$ is a fractional partition of $\Omega'$. By \eqref{eq:fcost} and the fact that $\phi$ is measure-preserving, we have
+\[
+\cost_{W^\phi}\bigl((f_i\circ\phi)_{i\ge1}\bigr)=\cost_W(f).
+\]
+Taking the infimum over all fractional partitions $f$ of $\Omega$ gives $\tau(W^\phi)\le\tau(W)$.
+
+Conversely, let $g=(g_i)_{i\ge1}$ be a fractional partition of $\Omega'$. For each $i\ge1$, let $f_i\colon\Omega\to[0,1]$ satisfy
+\begin{equation}\label{eq:pullback-marginal}
+\int_A f_i(x)\,d\mu(x)=\int_{\phi^{-1}(A)}g_i(x)\,d\mu'(x)
+\end{equation}
+for every measurable set $A\subseteq\Omega$. Such a function exists by the Radon--Nikodym theorem \cite[Theorem~3.8]{Folland}, since $0\le g_i\le1$ and $\phi$ is measure-preserving. Moreover, since $\sum_{i\ge1}g_i\le1$ almost everywhere, we have $\sum_{i\ge1}f_i\le1$ almost everywhere. Hence $f=(f_i)_{i\ge1}$ is a fractional partition of $\Omega$.
+Applying \eqref{eq:pullback-marginal}, we obtain
+\[
+\begin{aligned}
+\int_{\Omega'^2}\bigl(1-2W^\phi(x,y)\bigr)g_i(x)g_i(y)\,d\mu'(x)\,d\mu'(y)=\int_{\Omega^2}\bigl(1-2W(x,y)\bigr)f_i(x)f_i(y)\,d\mu(x)\,d\mu(y).
+\end{aligned}
+\]
+It follows from \eqref{eq:fcost} that $\cost_W(f)=\cost_{W^\phi}(g)$. Taking the infimum over all fractional partitions $g$ of $\Omega'$ gives $\tau(W)\le\tau(W^\phi)$. This proves \eqref{eq:pullback}.
+
+ Finally, we show that how to represent a fractional partition by a partition. Consider the probability space $(\Omega\times[0,1],\mu\times\nu)$ and the measure-preserving map $\pi\colon\Omega\times[0,1]\to\Omega$ given by $\pi(x,t)=x$. For a fractional partition $f=(f_i)_{i\ge1}$ of $\Omega$, define block
+\begin{equation}\label{eq:pullback-blocks}
+B_i=\Bigl\{(x,t)\in\Omega\times[0,1]:\sum_{j<i}f_j(x)\le t<\sum_{j\le i}f_j(x)\Bigr\}.
+\end{equation}
+The sets $B_i$ are pairwise disjoint, so $f^*=(\ind_{B_i})_{i\ge1}$ is a partition of $\Omega\times[0,1]$. By \eqref{eq:pullback-blocks}, for almost every $x\in\Omega$, we have
+\begin{equation}\label{eq:pullback-sections}
+\int_{[0,1]}\ind_{B_i}(x,t)\,d\nu(t)
+=\nu(\{t\in[0,1]:(x,t)\in B_i\})
+=\sum_{j\le i}f_j(x)-\sum_{j<i}f_j(x)
+=f_i(x).
+\end{equation}
+Since $W^\pi((x,s),(y,t))=W(x,y)$, integrating over $s$ and $t$ in \eqref{eq:fcost} and using \eqref{eq:pullback-sections} gives
+\begin{equation}\label{eq:star}
+\cost_{W^\pi}(f^*)=\cost_W(f).
+\end{equation}
+
+\paragraph{Step graphons.}
+Let $G$ be a graph with vertex set $\{1,\dots,n\}$, and let $I_v=[\frac{v-1}n,\frac vn)$. The graphon $W_G$ on $[0,1]$ equals $1$ on $I_u\times I_v$ if $uv\in E(G)$, and $0$ otherwise. For an integer $k\ge1$, the graphon $U_k$ on $[0,1]$ equals $\frac12$ on $[\frac{i-1}k,\frac ik)^2$ for $i=1,\dots,k$, and $0$ elsewhere.
+
+\paragraph{Cut distance.}
+For graphons $U$ and $W$ on the same probability space $(\Omega,\mu)$, define the \emph{cut norm} by
+\begin{equation}\label{eq:cutnorm}
+\cutnorm{U-W}=\sup_{S,T\subseteq\Omega}\Bigl|\int_{S\times T}\bigl(U(x,y)-W(x,y)\bigr)\,d\mu(x)\,d\mu(y)\Bigr|.
+\end{equation}
+By~\cite[Lemma~8.10]{L}, the cut norm can also be written as
+\begin{equation}\label{eq:cutnorm-functions}
+\cutnorm{U-W}=\sup_{g,h}\left|\int_{\Omega^2}(U(x,y)-W(x,y))g(x)h(y)\,d\mu(x)\,d\mu(y)\right|,
+\end{equation}
+where the supremum is over all measurable functions $g,h\colon\Omega\to[0,1]$.
+
+The cut norm compares two graphons on the same probability space. To compare graphons on different probability spaces, we use pullbacks. For graphons $U$ on $(\Omega_1,\mu_1)$ and $W$ on $(\Omega_2,\mu_2)$, define their \emph{cut distance} by
+\begin{equation}\label{eq:cut-distance}
+\dcut(U,W)=\inf_{\phi,\psi}\cutnorm{U^\phi-W^\psi},
+\end{equation}
+where the infimum is over all measure-preserving maps $\phi\colon\Omega\to\Omega_1$ and $\psi\colon\Omega\to\Omega_2$ from a common atomless standard probability space $(\Omega,\mu)$.
+
+For a graph $F$, define its \emph{homomorphism density} in a graphon $W$ on $(\Omega,\mu)$ by
+\begin{equation}\label{eq:hom-density}
+t(F,W)=\int_{\Omega^{V(F)}}\prod_{ij\in E(F)}W(x_i,x_j)\prod_{i\in V(F)}d\mu(x_i).
+\end{equation}
+
+We will use two standard results from graph limit theory. The first is the compactness theorem~\cite{L,LS}, and the second is the counting lemma~\cite[Lemma~10.23]{L}.
+
+\begin{proposition}\label{prop:graphons}
+The following statements hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item Every sequence of graphons has a subsequence converging in cut distance to a graphon on $([0,1],\nu)$.
+\item For every graph $F$ and any two graphons $U$ and $W$, $|t(F,U)-t(F,W)|\le |E(F)|\,\dcut(U,W).$
+\end{enumerate}
+\end{proposition}
+\medskip
+The next three lemmas collect the properties of $q$ and $\tau$ that we need.
+\begin{lemma}\label{lem:existence}
+Every graphon has an optimal fractional partition.
+\end{lemma}
+
+\begin{proof}
+Let $f^{(m)}=(f_i^{(m)})_{i\ge1}$, $m\ge1$, be fractional partitions with $\cost_W(f^{(m)})\to\tau(W)$, where the functions are indexed so that $\int_\Omega f_1^{(m)}\,d\mu\ge\int_\Omega f_2^{(m)}\,d\mu\ge\cdots$ for every $m$. Since $\sum_{i\ge1}\int_\Omega f_i^{(m)}\,d\mu\le1$, we have
+\begin{equation}\label{order}
+    \int_\Omega f_i^{(m)}(x)\,d\mu(x)\le\frac1i
+\end{equation}
+for every $i,m\ge1$.
+
+We first construct a subsequence along which $f_i^{(m)}$ converges weakly for every $i\ge1$.
+Since $0\le f_i^{(m)}\le1$ and $\mu(\Omega)=1$, all functions $f_i^{(m)}$ belong to the closed unit ball of $L^2(\Omega,\mu)$, which is weakly sequentially compact. We use a standard diagonal argument. % (see Figure~\ref{fig:diagonal}).
+ Let $M_0=\mathbb{N}$. For each $i\ge1$, successively choose an infinite subset $M_i\subseteq M_{i-1}$ such that $(f_i^{(m)})_{m\in M_i}$ converges weakly to some $f_i\in L^2(\Omega,\mu)$. Choose an increasing sequence $(m_j)_{j\ge1}$ with $m_j\in M_j$. For every fixed $i\ge1$, we have $m_j\in M_j\subseteq M_i$ whenever $j\ge i$. Hence $f_i^{(m_j)}$ converges weakly to $f_i$ as $j\to\infty$. By passing to this subsequence, we may assume that $f_i^{(m)}$ converges weakly to $f_i$ for every $i\ge1$.
+
+Next, we show that $f=(f_i)_{i\ge1}$ is a fractional partition. For every measurable set $A\subseteq\Omega$, weak convergence gives
+\[
+\int_A f_i(x)\,d\mu(x)
+=\lim_{m\to\infty}\int_A f_i^{(m)}(x)\,d\mu(x)\ge0.
+\]
+Hence $f_i\ge0$ almost everywhere for every $i\ge1$. Moreover, for every integer $r\ge1$, we have
+\[
+\int_A\sum_{i=1}^r f_i(x)\,d\mu(x)
+=\lim_{m\to\infty}\int_A\sum_{i=1}^r f_i^{(m)}(x)\,d\mu(x)
+\le\mu(A).
+\]
+Thus $\sum_{i=1}^r f_i\le1$ almost everywhere for every $r\ge1$. Since each $f_i$ is nonnegative almost everywhere, we obtain $\sum_{i\ge1}f_i\le1$ almost everywhere. Hence $f$ is a fractional partition.
+
+We now show that $Q(f_i^{(m)})\to Q(f_i)$ for every $i\ge1$, where
+\[
+Q(g)=\int_{\Omega^2}(1-2W(x,y))g(x)g(y)\,d\mu(x)\,d\mu(y)
+\]
+for $g\in L^2(\Omega,\mu)$. Define the integral operator $T\colon L^2(\Omega,\mu)\to L^2(\Omega,\mu)$ by
+\[
+(Tg)(x)=\int_\Omega(1-2W(x,y))g(y)\,d\mu(y).
+\]
+Then $Q(g)=\langle g,Tg\rangle$. Since $|1-2W|\le1$, the kernel of $T$ is square-integrable. Thus $T$ is a Hilbert--Schmidt operator and hence compact. Since $f_i^{(m)}$ converges weakly to $f_i$ and $T$ is compact, $Tf_i^{(m)}$ converges strongly to $Tf_i$ in $L^2(\Omega,\mu)$. Hence $Q(f_i^{(m)})\to Q(f_i)$ for every $i\ge1$.
+
+Finally, we show that $f$ is optimal. Since $|1-2W|\le1$, we have $|Q(g)|\le(\int_\Omega g(x)\,d\mu(x))^2$ for every nonnegative $g\in L^2(\Omega,\mu)$. By \eqref{order}, we have
+\begin{equation}\label{eq:uniform-tail}
+\begin{aligned}
+\sum_{i>r}|Q(f_i^{(m)})|
+\le\sum_{i>r}\left(\int_\Omega f_i^{(m)}(x)\,d\mu(x)\right)^2\le\frac1{r+1}\sum_{i>r}\int_\Omega f_i^{(m)}(x)\,d\mu(x)
+\le\frac1{r+1}
+\end{aligned}
+\end{equation}
+for all $m,r\ge1$. By weak convergence and \eqref{order}, we also have $\int_\Omega f_i(x)\,d\mu(x)\le1/i$ for every $i\ge1$. Hence \eqref{eq:uniform-tail} also holds with $f_i$ in place of $f_i^{(m)}$. Since $Q(f_i^{(m)})\to Q(f_i)$ for every $i\ge1$ and the bound in \eqref{eq:uniform-tail} is independent of $m$, we obtain
+\[
+\lim_{m\to\infty}\sum_{i\ge1}Q(f_i^{(m)})
+=\sum_{i\ge1}Q(f_i).
+\]
+By \eqref{eq:fcost}, we have $\cost_W(f)=\lim_{m\to\infty}\cost_W(f^{(m)})=\tau(W)$.
+\end{proof}
+\begin{comment}
+\begin{figure}[htbp]
+\centering
+\[
+\begin{array}{rlllll@{\qquad}l}
+M_1\supseteq & \{\boxed{m_1}, & m_2, & m_3, & \ldots\} & & (f_1^{(m_j)})_{j\ge1}\rightharpoonup f_1\\[2mm]
+M_2\supseteq & & \{\boxed{m_2}, & m_3, & \ldots\} & & (f_2^{(m_j)})_{j\ge2}\rightharpoonup f_2\\[2mm]
+M_3\supseteq & & & \{\boxed{m_3}, & \ldots\} & & (f_3^{(m_j)})_{j\ge3}\rightharpoonup f_3\\
+\vdots & & & & \ddots & & \vdots
+\end{array}
+\]
+\caption{The diagonal argument.}
+\label{fig:diagonal}
+\end{figure}
+\end{comment}
+\medskip
+\begin{lemma}\label{lem:graphs}
+For every graph $G$ on $n$ vertices, we have
+\begin{equation}\label{eq:graphon-graph-relations}
+q(W_G)=\frac{P(G)+|E(G)|}{n^3},
+\qquad
+\frac{\tau(G)}{n^2}\le\tau(W_G)\le\frac{\tau(G)}{n^2}+\frac1{2n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first prove the formula for $q(W_G)$.
+By \eqref{eq:q-definition}, the number $2n^3q(W_G)$ counts the ordered triples $(u,v,w)$ of vertices such that $uv,uw\in E(G)$ and $vw\notin E(G)$. There are $2P(G)$ such triples with $v\ne w$ and $2|E(G)|$ such triples with $v=w$. This proves the first formula in \eqref{eq:graphon-graph-relations}.
+
+Next, we prove the upper bound on $\tau(W_G)$.
+Let $\cP$ be a partition of $V(G)$ with $\cost_G(\cP)=\tau(G)$, and consider the partition of $[0,1]$ with blocks $\bigcup_{v\in C}I_v$ for $C\in\cP$. By \eqref{eq:pcost}, the cost of this partition with respect to $W_G$ is
+\begin{equation}\label{eq:step-upper-cost}
+\frac{\cost_G(\cP)}{n^2}+\frac1{2n}
+=\frac{\tau(G)}{n^2}+\frac1{2n},
+\end{equation}
+where the term $1/(2n)$ in \eqref{eq:step-upper-cost} comes from the squares $I_v\times I_v$. Hence $\tau(W_G)\le\tau(G)/n^2+1/(2n)$.
+
+Finally, we prove the lower bound on $\tau(W_G)$.
+Let $f$ be a fractional partition of $[0,1]$, and let $p_i(v)=n\int_{I_v}f_i(x)\,d\nu(x)$. We construct a random partition of $V(G)$ as follows. Each vertex $v$ receives the label $i\ge1$ with probability $p_i(v)$ and a label of its own with probability $1-\sum_{i\ge1}p_i(v)$, independently of the other vertices. The blocks are the sets of vertices with the same label. Thus two distinct vertices $u$ and $v$ belong to the same block with probability $\sum_{i\ge1}p_i(u)p_i(v)$. Since $W_G$ is constant on every square $I_u\times I_v$, by \eqref{eq:fcost}, the expected cost of the random partition is
+\[
+\begin{aligned}
+&|E(G)|+\sum_{\{u,v\}\in\binom{V(G)}2}
+\bigl(1-2\ind_{\{uv\in E(G)\}}\bigr)
+\sum_{i\ge1}p_i(u)p_i(v)
+&=n^2\cost_{W_G}(f)
+-\frac12\sum_{i\ge1}\sum_{v\in V(G)}p_i(v)^2.
+\end{aligned}
+\]
+Since $\tau(G)$ is at most the expected cost, we have $\tau(G)\le n^2\cost_{W_G}(f)$ for every fractional partition $f$. Taking the infimum over all such $f$ gives $\tau(G)/n^2\le\tau(W_G)$.
+\end{proof}
+\medskip
+\begin{lemma}\label{lem:continuity}
+For all graphons $U$ and $W$,
+\[
+|q(U)-q(W)|\le\frac52\,\dcut(U,W),
+\qquad
+|\tau(U)-\tau(W)|\le\frac92\,\dcut(U,W).
+\]
+\end{lemma}
+
+\begin{proof}
+We first prove the bound on $|q(U)-q(W)|$.
+By \eqref{eq:q-definition} and \eqref{eq:hom-density}, we have $2q(W)=t(P_3,W)-t(K_3,W)$. Since $P_3$ and $K_3$ have two and three edges, the bound on homomorphism densities in Proposition~\ref{prop:graphons} gives
+\[
+\begin{aligned}
+2|q(U)-q(W)|
+&\le |t(P_3,U)-t(P_3,W)|+|t(K_3,U)-t(K_3,W)|\le5\dcut(U,W).
+\end{aligned}
+\]
+
+Next, we prove the bound on $|\tau(U)-\tau(W)|$.
+By \eqref{eq:pullback} and \eqref{eq:cut-distance}, it suffices to prove that $|\tau(U)-\tau(W)|\le\frac92\cutnorm{U-W}$ for graphons $U$ and $W$ on the same probability space $(\Omega,\mu)$.
+Let $f$ be a fractional partition of $\Omega$. By \eqref{eq:fcost},
+\begin{equation}\label{eq:continuity-cost-difference}
+\begin{aligned}
+\cost_U(f)-\cost_W(f)
+&=\frac12\int_{\Omega^2}\bigl(U(x,y)-W(x,y)\bigr)\,d\mu(x)\,d\mu(y)\\[2mm]
+&\quad-\sum_{i\ge1}\int_{\Omega^2}\bigl(U(x,y)-W(x,y)\bigr)f_i(x)f_i(y)\,d\mu(x)\,d\mu(y).
+\end{aligned}
+\end{equation}
+We bound the two terms on the right side of \eqref{eq:continuity-cost-difference} separately.
+By \eqref{eq:cutnorm}, we have
+\begin{equation}\label{eq:continuity-first-term}
+\left|\frac12\int_{\Omega^2}\bigl(U(x,y)-W(x,y)\bigr)\,d\mu(x)\,d\mu(y)\right|\le\frac12\cutnorm{U-W}.
+\end{equation}
+
+To bound the second term in \eqref{eq:continuity-cost-difference}, let $\varepsilon_1,\varepsilon_2,\dots$ be independent random variables, each taking the values $1$ and $-1$ with probability $1/2$. Let $g=\sum_{i\ge1}\varepsilon_if_i$. Since $\sum_{i\ge1}f_i\le1$ almost everywhere, we have $|g|\le1$. By independence,
+\begin{equation}\label{eq:random-signs}
+\E\bigl(g(x)g(y)\bigr)=\sum_{i\ge1}f_i(x)f_i(y).
+\end{equation}
+Writing $g$ as the difference of two functions with values in $[0,1]$, we obtain from \eqref{eq:cutnorm-functions}
+\begin{equation}\label{eq:random-sign-cut-bound}
+\left|\int_{\Omega^2}\bigl(U(x,y)-W(x,y)\bigr)g(x)g(y)\,d\mu(x)\,d\mu(y)\right|
+\le4\cutnorm{U-W}.
+\end{equation}
+Taking expectations in \eqref{eq:random-sign-cut-bound} and applying Fubini's theorem and \eqref{eq:random-signs}, we obtain
+\begin{equation}\label{eq:continuity-second-term}
+\left|\sum_{i\ge1}\int_{\Omega^2}\bigl(U(x,y)-W(x,y)\bigr)f_i(x)f_i(y)\,d\mu(x)\,d\mu(y)\right|
+\le4\cutnorm{U-W}.
+\end{equation}
+Combining \eqref{eq:continuity-cost-difference}, \eqref{eq:continuity-first-term} and \eqref{eq:continuity-second-term} gives
+\[
+|\cost_U(f)-\cost_W(f)|\le\frac92\cutnorm{U-W}
+\]
+for every fractional partition $f$. Taking the infimum over all fractional partitions gives $|\tau(U)-\tau(W)|\le\frac92\cutnorm{U-W}$, as required.
+\end{proof}
+
+\subsection{ Indentity for graphons}\label{sec:equality}
+
+Let $W$ be a graphon on $\Omega$, and let $f$ be a partition of $\Omega$. Let $K$ be as in \eqref{eq:pcost} and so $K(x,y)=1$ if $x$ and $y$ lie in a common block, and $K(x,y)=0$ otherwise. In analogy with Section~\ref{pre}, let
+\begin{equation}\label{eq:graphon-disagreement}
+d=|W-K|,
+\qquad
+s=1-2d,
+\qquad
+e(x)=\int_\Omega d(x,y)\,d\mu(y).
+\end{equation}
+Then $\cost_W(f)=\frac12\int_\Omega e(x)\,d\mu(x)$.
+
+Fix a point $v\in\Omega$ and write $w=W(v,\cdot)$. Let $C_v$ be the block that contains $v$. If there is none, let $C_v=\emptyset$. Let $\chi$ be the indicator function of $\Omega\setminus C_v$. The operations of Section~\ref{pre} have the following analogues, in which a point $x$ is treated as a neighbour of $v$ with weight $w(x)$. Operation \Op{$j$} at $v$ produces the fractional partition $f^{j,v}$ that consists of the following functions, where $B$ ranges over the blocks other than $C_v$.
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item $\ind_{C_v}$, $w\chi$, and $(1-w)\ind_B$ for every $B$.
+\item $\ind_{C_v}+w\chi$, and $(1-w)\ind_B$ for every $B$.
+\item $\ind_{C_v}$, and $w\ind_B$, $(1-w)\ind_B$ for every $B$.
+\item $w\ind_{C_v}$, and $\ind_B$ for every $B$.
+\end{enumerate}
+Let $\Delta_j(v)=\cost_W(f^{j,v})-\cost_W(f)$.
+
+\begin{lemma}\label{lem:graphon-identity}
+For every graphon $W$ on $\Omega$ and every partition $f$ of $\Omega$,
+\begin{equation}\label{eq:graphon-identity}
+\int_\Omega\bigl(\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)\bigr)\,d\mu(v)
+=4q(W)-\int_\Omega e(x)^2\,d\mu(x).
+\end{equation}
+\end{lemma}
+
+In comparison with Lemma~\ref{lem:identity}, there is no term $2a$, because the pairs that contain $v$ now form a null set.
+
+\begin{proof}
+We prove the statement in three stages.
+
+\stage{Stage 1. Computing changes in $\cost_W(f)$ under the four operations.}\\
+For a fractional partition $g=(g_i)_{i\ge1}$, let $K_g(x,y)=\sum_{i\ge1}g_i(x)g_i(y)$, so that $K_f=K$. By \eqref{eq:fcost},
+\begin{equation}\label{eq:costdiff}
+\cost_W(g)-\cost_W(f)=\frac12\int_{\Omega^2}\bigl(1-2W(x,y)\bigr)\bigl(K_g(x,y)-K(x,y)\bigr)\,d\mu(x)\,d\mu(y).
+\end{equation}
+Since $0\le K_g\le1$, the difference $K_g-K$ is nonpositive where $K=1$ and nonnegative where $K=0$. Hence $(1-2W)(K_g-K)=s\,|K_g-K|$. For each $v\in\Omega$, define
+\[
+m_v(x,y)=\sum_{j=1}^3|K_{f^{j,v}}(x,y)-K(x,y)|+2|K_{f^{4,v}}(x,y)-K(x,y)|.
+\]
+Table~\ref{tab:graphon} lists the values of $|K_{f^{j,v}}(x,y)-K(x,y)|$ for the four operations at $v$, together with the corresponding values of $m_v(x,y)$. By \eqref{eq:costdiff},
+\begin{equation}\label{eq:mv}
+\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)=\frac12\int_{\Omega^2}m_v(x,y)\,s(x,y)\,d\mu(x)\,d\mu(y).
+\end{equation}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llll}
+\toprule
+Position & Operations & $|K_{f^{j,v}}-K|$ & $m_v(x,y)$\\
+\midrule
+$x,y\in C_v$ & \Op4 & $1-\alpha\beta$ & $2(1-\alpha\beta)$\\
+$x\in C_v$, $y\notin C_v$ & \Op2 & $\beta$ & $\beta$\\
+$x,y\notin C_v$, $K(x,y)=1$ & \Op1, \Op2, \Op3 & $\alpha+\beta-2\alpha\beta$ & $3(\alpha+\beta-2\alpha\beta)$\\
+$x,y\notin C_v$, $K(x,y)=0$ & \Op1, \Op2 & $\alpha\beta$ & $2\alpha\beta$\\
+\bottomrule
+\end{tabular}
+\caption{The value of $|K_{f^{j,v}}(x,y)-K(x,y)|$ for the listed operations, where $\alpha=W(v,x)$ and $\beta=W(v,y)$. For the other operations it is zero. The case $x\notin C_v$, $y\in C_v$ is symmetric to the second row.}
+\label{tab:graphon}
+\end{table}
+
+\stage{Stage 2. Computing the contribution of each triple of points.}\\
+Let $x_1,x_2,x_3\in\Omega$ be distinct points. As in the proof of Lemma~\ref{lem:identity}, we group the contributions according to triples. Write $W_{ij}=W(x_i,x_j)$, $d_{ij}=d(x_i,x_j)$ and $s_{ij}=s(x_i,x_j)$. Define
+\begin{equation}\label{eq:M-definition}
+M(x_1,x_2,x_3)=m_{x_1}(x_2,x_3)\,s_{23}+m_{x_2}(x_1,x_3)\,s_{13}+m_{x_3}(x_1,x_2)\,s_{12}.
+\end{equation}
+The three terms in \eqref{eq:M-definition} correspond to the choices $v=x_1$, $v=x_2$ and $v=x_3$ in the integrand of \eqref{eq:mv}. Let
+\begin{align}
+p(x_1,x_2,x_3)&=W_{12}W_{13}(1-W_{23})+W_{12}W_{23}(1-W_{13})+W_{13}W_{23}(1-W_{12}),\label{eq:p-definition}\\[2mm]
+\omega(x_1,x_2,x_3)&=d_{12}d_{13}+d_{12}d_{23}+d_{13}d_{23}.\label{eq:omega-definition}
+\end{align}
+We claim that
+\begin{equation}\label{eq:pointwise}
+M=4p-2\omega.
+\end{equation}
+
+Fix the three values $K(x_1,x_2)$, $K(x_1,x_3)$ and $K(x_2,x_3)$. Then $d_{ij}$ is either $W_{ij}$ or $1-W_{ij}$. By Table~\ref{tab:graphon}, each term $m_{x_i}(x_j,x_k)s_{jk}$ is a polynomial of degree at most one in each of $W_{ij}$, $W_{ik}$ and $W_{jk}$. By \eqref{eq:p-definition} and \eqref{eq:omega-definition}, the same holds for $p$ and $\omega$. Thus both sides of \eqref{eq:pointwise} are polynomials of degree at most one in each of $W_{12},W_{13},W_{23}$. Since such polynomials are determined by their values on $\{0,1\}^3$, it suffices to verify \eqref{eq:pointwise} when $W_{12},W_{13},W_{23}\in\{0,1\}$.
+
+In this case, define a graph $H$ on the vertex set $T=\{u_1,u_2,u_3\}$ by letting $u_iu_j\in E(H)$ if and only if $W_{ij}=1$. Let $\mathcal R$ be the partition of $T$ in which two distinct vertices $u_i$ and $u_j$ lie in the same block if and only if $K(x_i,x_j)=1$. Let $D_H$ be the graph on $T$ with edge set $E(H)\triangle E(K_{\mathcal R})$.
+
+By comparing Tables~\ref{tab:graphon} and~\ref{tab:pairs}, we see that $m_{x_i}(x_j,x_k)$ is precisely the total weight of the operations at $u_i$ that change the pair $u_ju_k$. Moreover, $s_{jk}$ is $1$ if $u_ju_k\notin E(D_H)$ and $-1$ otherwise. Hence $M=c(T)$, where $c(T)$ is defined as in the proof of Lemma~\ref{lem:identity} for $H$ and $\mathcal R$. We also have $p=\ind_{\{H\cong P_3\}}$ and $\omega=\binom{|E(D_H)|}{2}$. Therefore, \eqref{eq:pointwise} follows directly from \eqref{eq:triple}.
+
+\stage{Stage 3. Integrating over all triples of points.}\\
+Since $\mu$ has no atoms, almost every triple consists of distinct points. By symmetry, the three terms in \eqref{eq:M-definition} have the same integral over $\Omega^3$. Hence
+\begin{equation}\label{eq:M-integral}
+\int_{\Omega^3}m_v(x,y)s(x,y)\,d\mu(v)\,d\mu(x)\,d\mu(y)
+=\frac13\int_{\Omega^3}M(x_1,x_2,x_3)\,d\mu(x_1)\,d\mu(x_2)\,d\mu(x_3).
+\end{equation}
+Integrating \eqref{eq:mv} over $v$ and applying \eqref{eq:M-integral} and \eqref{eq:pointwise}, we obtain
+\begin{equation}\label{eq:graphon-integral-reduction}
+\begin{aligned}
+&\int_\Omega\bigl(\Delta_1(v)+\Delta_2(v)+\Delta_3(v)+2\Delta_4(v)\bigr)\,d\mu(v)\\[2mm]
+&\quad=\frac16\int_{\Omega^3}M(x_1,x_2,x_3)\,d\mu(x_1)\,d\mu(x_2)\,d\mu(x_3)\\[2mm]
+&\quad=\frac16\int_{\Omega^3}\bigl(4p(x_1,x_2,x_3)-2\omega(x_1,x_2,x_3)\bigr)\,d\mu(x_1)\,d\mu(x_2)\,d\mu(x_3).
+\end{aligned}
+\end{equation}
+By \eqref{eq:q-definition}, \eqref{eq:p-definition} and the symmetry of $W$,
+\begin{equation}\label{eq:p-integral}
+\int_{\Omega^3}p(x_1,x_2,x_3)\,d\mu(x_1)\,d\mu(x_2)\,d\mu(x_3)
+=3\int_{\Omega^3}W(x,y)W(x,z)(1-W(y,z))\,d\mu(x)\,d\mu(y)\,d\mu(z)
+=6q(W).
+\end{equation}
+Similarly, by \eqref{eq:graphon-disagreement} and \eqref{eq:omega-definition},
+\begin{equation}\label{eq:omega-integral}
+\int_{\Omega^3}\omega(x_1,x_2,x_3)\,d\mu(x_1)\,d\mu(x_2)\,d\mu(x_3)
+=3\int_{\Omega^3}d(x,y)d(x,z)\,d\mu(x)\,d\mu(y)\,d\mu(z)
+=3\int_\Omega e(x)^2\,d\mu(x).
+\end{equation}
+Consequently, by \eqref{eq:graphon-integral-reduction}, \eqref{eq:p-integral} and \eqref{eq:omega-integral}, the left side of \eqref{eq:graphon-identity} equals
+\[
+\frac16\left(24q(W)-6\int_\Omega e(x)^2\,d\mu(x)\right)
+=4q(W)-\int_\Omega e(x)^2\,d\mu(x).
+\]
+The result follows.
+\end{proof}
+\medskip
+To state the consequences of Lemma~\ref{lem:graphon-identity} for fractional partitions, we need the analogue of $e$. For a fractional partition $g$ of $\Omega$, let $g_0=1-\sum_{i\ge1}g_i$, and for $x\in\Omega$ let
+\[
+e^g_0(x)=\deg_W(x),
+\qquad
+e^g_i(x)=\int_\Omega\Bigl(g_i(y)\bigl(1-W(x,y)\bigr)+\bigl(1-g_i(y)\bigr)W(x,y)\Bigr)\,d\mu(y)
+\quad(i\ge1).
+\]
+If $g$ is a partition, then $e=e^g_i$ on the $i$th block and $e=e^g_0$ outside the blocks. In general, the function $e$ of the partition $g^*$ of $\Omega\times[0,1]$, taken with respect to $W^\pi$, satisfies
+\begin{equation}\label{eq:estar}
+e(x,t)=
+\begin{cases}
+e^g_i(x)&\text{if $(x,t)$ lies in the $i$th block of $g^*$,}\\
+e^g_0(x)&\text{if $(x,t)$ lies in no block.}
+\end{cases}
+\end{equation}
+\begin{lemma}\label{lem:equality}
+Every graphon $W$ satisfies $\tau(W)^2\le q(W)$. Suppose that $q(W)=\tau(W)^2$, and let $g$ be an optimal fractional partition. Then
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item\label{E:degree} for every $i\ge0$, $e^g_i(x)=2\tau(W)$ for almost every $x$ with $g_i(x)>0$.
+\item\label{E:operations} if $g$ is a partition, then $g^{1,v},\dots,g^{4,v}$ are optimal for almost every $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first prove the lemma when $g$ is an optimal partition.
+By the optimality of $g$, we have $\Delta_j(v)\ge0$ for almost every $v$ and every $j\in\{1,2,3,4\}$. Hence the left side of \eqref{eq:graphon-identity} is nonnegative. Since $\int_\Omega e(x)\,d\mu(x)=2\tau(W)$, the Cauchy--Schwarz inequality and Lemma~\ref{lem:graphon-identity} give
+\begin{equation}\label{eq:graphon-CS}
+4\tau(W)^2
+\le\int_\Omega e(x)^2\,d\mu(x)
+\le4q(W).
+\end{equation}
+In particular, $\tau(W)^2\le q(W)$. Now suppose that $q(W)=\tau(W)^2$. Then both inequalities in \eqref{eq:graphon-CS} are equalities. Equality in the Cauchy--Schwarz inequality gives $e=2\tau(W)$ almost everywhere, which proves~\ref{E:degree}. Moreover, equality in the second inequality in \eqref{eq:graphon-CS} gives $\Delta_j(v)=0$ for almost every $v$ and every $j\in\{1,2,3,4\}$, which proves~\ref{E:operations}.
+
+We now consider the general case.
+By Lemma~\ref{lem:existence}, there is an optimal fractional partition $g$. By \eqref{eq:pullback} and \eqref{eq:star}, $g^*$ is an optimal partition for $W^\pi$. Applying the preceding argument to $W^\pi$ and $g^*$, we obtain
+\[
+\tau(W)^2=\tau(W^\pi)^2\le q(W^\pi)=q(W).
+\]
+If $q(W)=\tau(W)^2$, then $q(W^\pi)=\tau(W^\pi)^2$. Hence $e(x,t)=2\tau(W)$ for almost every $(x,t)\in\Omega\times[0,1]$. By \eqref{eq:estar} and Fubini's theorem, we have $e_i^g(x)=2\tau(W)$ for almost every $x$ with $g_i(x)>0$, for every $i\ge0$. This proves~\ref{E:degree} and completes the proof.
+\end{proof}
+
+
+\begin{lemma}\label{lem:noblocks}
+Let $W$ be a graphon with $q(W)=\tau(W)^2>0$. Then $\tau(W)=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)$, and $\deg_W(x)=2\tau(W)$ for almost every $x$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:existence} there is an optimal fractional partition $g$. Replacing $W$ by $W^\pi$ and $g$ by $g^*$ changes neither the assumption nor the conclusion, since $\deg_{W^\pi}(x,t)=\deg_W(x)$ and
+\[
+\begin{aligned}
+&\int_{(\Omega\times[0,1])^2}W^\pi((x,s),(y,t))\,d(\mu\times\nu)(x,s)\,d(\mu\times\nu)(y,t)=\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y).
+\end{aligned}
+\]
+Hence we may assume that $\Omega$ has an optimal partition $f$. Write $\tau=\tau(W)$, and for a set $B$ let $b_B(x)=\int_BW(x,y)\,d\mu(y)$. If $B$ is a block of $f$ and $x\in B$, then
+\begin{equation}\label{eq:blockdegree}
+e(x)=\mu(B)+\deg_W(x)-2b_B(x).
+\end{equation}
+By Lemma~\ref{lem:equality}, $e=2\tau$ almost everywhere, and $f^{1,v},\dots,f^{4,v}$ are optimal for almost every $v$.
+
+\stage{Stage 1. Determining the possible values of $b_B$ on each block $B$.}\\
+Let $B$ be a block. We show that either $W=1$ almost everywhere on $B\times B$, or $b_B(x)=\mu(B)/2$ for almost every $x\in B$.
+
+Let $v\in B$ be such that $g=f^{4,v}$ is optimal. This fractional partition contains the function $W(v,\cdot)\ind_B$ in place of $\ind_B$, so $g_0=1-W(v,\cdot)$ on $B$. By Lemma~\ref{lem:equality}\ref{E:degree}, $\deg_W(x)=2\tau$ for almost every $x\in B$ with $W(v,x)<1$. This holds for almost every $v\in B$. By Fubini's theorem, almost every $x\in B$ satisfies $\deg_W(x)=2\tau$, or $W(v,x)=1$ for almost every $v\in B$. In the first case $b_B(x)=\mu(B)/2$ by \eqref{eq:blockdegree}. In the second case $b_B(x)=\mu(B)$. Let $B'$ be the set of all $x\in B$ with $b_B(x)=\mu(B)$. Then $W=1$ almost everywhere on $B'\times B$.
+
+Suppose that both $B'$ and $B\setminus B'$ have positive measure. Choose $v\in B\setminus B'$ such that $b_B(v)=\mu(B)/2$, the fractional partition $g=f^{4,v}$ is optimal, and $W(v,x)=1$ for almost every $x\in B'$. Let $g_i$ be the function $W(v,\cdot)\ind_B$ of $g$. Then $g_i=1$ almost everywhere on $B'$, and for almost every $x\in B'$,
+\begin{equation}\label{eq:mixed-block-degree}
+e^g_i(x)=\int_B\bigl(1-W(v,y)\bigr)\,d\mu(y)+\int_{\Omega\setminus B}W(x,y)\,d\mu(y)
+=\frac{\mu(B)}2+\deg_W(x)-\mu(B).
+\end{equation}
+On the other hand, $e(x)=\deg_W(x)-\mu(B)$ by \eqref{eq:blockdegree}. By Lemma~\ref{lem:equality}\ref{E:degree}, applied to $g$ and to $f$, both $e^g_i(x)$ and $e(x)$ equal $2\tau$ for almost every $x\in B'$. This is impossible by \eqref{eq:mixed-block-degree} and \eqref{eq:blockdegree}. Hence $B'$ or $B\setminus B'$ is a null set, and the claim follows.
+
+\stage{Stage 2. Removing blocks without changing $\cost_W(f)$.}\\
+If $b_B(x)=\mu(B)/2$ for almost every $x\in B$, then $\int_{B\times B}\bigl(1-2W(x,y)\bigr)\,d\mu(x)\,d\mu(y)=0$, and removing $\ind_B$ from $f$ does not change $\cost_W(f)$. We remove all such blocks. The result is an optimal partition, again denoted by $f$, such that $W=1$ almost everywhere on $B\times B$ for every block $B$.
+
+\stage{Stage 3. Showing that the resulting partition $f$ has no blocks.}\\
+Suppose that $f$ has a block $B$. We argue as in the proof of Theorem~\ref{thm:main}.
+
+Let $v\notin B$ be such that $f^{3,v}$ is optimal. Operation \Op3 replaces $\ind_{B'}$ by $w\ind_{B'}$ and $(1-w)\ind_{B'}$ for every block $B'\ne C_v$. Since $W=1$ almost everywhere on $B'\times B'$, the contribution of this replacement to $\Delta_3(v)$ is
+\begin{equation}\label{eq:graphon-split-cost}
+\int_{B'\times B'}w(x)\bigl(1-w(y)\bigr)\,d\mu(x)\,d\mu(y)=b_{B'}(v)\bigl(\mu(B')-b_{B'}(v)\bigr)\ge0.
+\end{equation}
+The contributions in \eqref{eq:graphon-split-cost} add up to $\Delta_3(v)=0$, so $b_B(v)\in\{0,\mu(B)\}$. Thus, for almost every $v\notin B$, the function $W(v,\cdot)$ equals $0$ almost everywhere on $B$ or equals $1$ almost everywhere on $B$. Let $Y$ be the set of all $v\notin B$ of the second kind. Then
+\begin{equation}\label{eq:allornone}
+W=1\ \text{almost everywhere on } Y\times B,
+\qquad
+W=0\ \text{almost everywhere on } \bigl(\Omega\setminus(B\cup Y)\bigr)\times B.
+\end{equation}
+%This is the analogue of \eqref{eq:allornothing}.
+
+Now choose $v\in B$ such that $f^{1,v}$ and $f^{2,v}$ are optimal, $e(v)=2\tau$, $b_B(v)=\mu(B)$, and $W(v,\cdot)=0$ almost everywhere on $\Omega\setminus(B\cup Y)$. Almost every $v\in B$ has these properties. The last one follows from \eqref{eq:allornone}. From \eqref{eq:blockdegree} we get $\int_YW(v,y)\,d\mu(y)=\deg_W(v)-\mu(B)=e(v)=2\tau$. The fractional partition $f^{2,v}$ is obtained from $f^{1,v}$ by replacing the two functions $\ind_B$ and $w\chi$ by their sum. By \eqref{eq:fcost} and \eqref{eq:allornone},
+\begin{align*}
+\cost_W(f^{2,v})-\cost_W(f^{1,v})
+&=\int_B\int_{\Omega\setminus B}\bigl(1-2W(x,y)\bigr)w(y)\,d\mu(y)\,d\mu(x)\\
+&=-\mu(B)\int_YW(v,y)\,d\mu(y) =-2\tau\mu(B)<0.
+\end{align*}
+This contradicts the optimality of $f^{1,v}$.
+
+Hence $f$ has no blocks. Then $\tau=\cost_W(f)=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)$ and $e=\deg_W$, so $\deg_W=2\tau$ almost everywhere.
+\end{proof}
+
+The last ingredient is a statement about the functions $W(x,\cdot)$.
+
+\begin{lemma}\label{lem:rows}
+Let $W$ be a graphon and let $\lambda$ be a real number. If $\int_\Omega W(x,z)W(y,z)\,d\mu(z)\le\lambda$ for almost every $(x,y)\in\Omega^2$, then $\int_\Omega W(x,z)^2\,d\mu(z)\le\lambda$ for almost every $x\in\Omega$.
+\end{lemma}
+
+\begin{proof}
+Write $h_x=W(x,\cdot)$. This is an element of the unit ball of $L^2(\Omega)$, and the assumption says that $\langle h_x,h_y\rangle\le\lambda$ for almost every $(x,y)$. Suppose that the conclusion fails. Then there is $\eta>0$ such that the set $A=\{x:\|h_x\|^2\ge\lambda+\eta\}$ has positive measure. The space $L^2(\Omega)$ is separable, so it is covered by countably many balls of radius $\eta/4$. For each of these balls, the set of all $x$ with $h_x$ in the ball is measurable by Fubini's theorem. Hence there is a ball $\mathcal B$ such that $A'=\{x\in A:h_x\in\mathcal B\}$ has positive measure. For $x,y\in A'$ we have $\|h_x-h_y\|\le\eta/2$, and therefore
+\[
+\langle h_x,h_y\rangle=\|h_x\|^2-\langle h_x,h_x-h_y\rangle\ge\lambda+\eta-\frac\eta2>\lambda.
+\]
+This contradicts the assumption, because $A'\times A'$ has positive measure.
+\end{proof}
+\begin{proposition}\label{prop:rigidity}
+Let $W$ be a graphon on $\Omega$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt,topsep=4pt]
+\item\label{R:if} Let $k\ge1$ be an integer. Suppose that $\Omega$ has a partition into sets $A_1,\dots,A_k$ of measure $1/k$ such that
+\begin{equation}\label{eq:Ukform}
+W=\frac12\sum_{i=1}^k\ind_{A_i\times A_i}\quad\text{almost everywhere.}
+\end{equation}
+Then $\tau(W)=1/(4k)$, $q(W)=1/(16k^2)$ and $\dcut(W,U_k)=0$.
+\item\label{R:onlyif} Conversely, if $q(W)=\tau(W)^2>0$, then $\Omega$ has a partition as in~\ref{R:if} for some integer $k\ge1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\ref{R:if} Since $W\le\frac12$ almost everywhere, \eqref{eq:fcost} gives
+\[
+\cost_W(f)\ge\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)
+\]
+for every fractional partition $f$, with equality if all $f_i$ vanish. Hence
+\[
+\tau(W)=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)=\frac1{4k}.
+\]
+By \eqref{eq:q-definition}, we have
+\[
+q(W)=\frac12\sum_{i=1}^k\frac18\mu(A_i)^3=\frac1{16k^2}.
+\]
+Finally, since $(\Omega,\mu)$ is atomless, there is a measure-preserving map $\phi\colon\Omega\to[0,1]$ that maps almost every point of $A_i$ into $[\frac{i-1}k,\frac ik)$ for every $i$. Thus $W=U_k^\phi$ almost everywhere, which gives $\dcut(W,U_k)=0$.
+
+\ref{R:onlyif} Write $\tau=\tau(W)$. By Lemma~\ref{lem:noblocks},
+\begin{equation}\label{eq:regular}
+\tau=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)
+\qquad\text{and}\qquad
+\deg_W(x)=2\tau\ \text{ for almost every $x$.}
+\end{equation}
+Let $c(x,y)=\int_\Omega W(x,z)W(y,z)\,d\mu(z)$ and $S_x=\{y\in\Omega:W(x,y)>0\}$. We prove the statement in three stages.
+
+\stage{Stage 1. We show that $c(x,y)\le\tau$ for almost every $(x,y)$, with equality for almost every $(x,y)$ such that $W(x,y)>0$.}\\
+For a bounded function $g\ge0$ on $\Omega$, define
+\[
+Q(g)=\int_{\Omega^2}\Bigl(\frac12-W(y,z)\Bigr)g(y)g(z)\,d\mu(y)\,d\mu(z).
+\]
+
+We first show that $Q(g)\ge0$ for every bounded $g\ge0$. If $g\le1$, then $(g,0,0,\dots)$ is a fractional partition. By \eqref{eq:fcost} and \eqref{eq:regular}, we have
+\[
+\cost_W((g,0,0,\dots))
+=\frac12\int_{\Omega^2}W(x,y)\,d\mu(x)\,d\mu(y)+Q(g)
+=\tau+Q(g).
+\]
+Since $\cost_W((g,0,0,\dots))\ge\tau$, we obtain $Q(g)\ge0$. By scaling, the same holds for every bounded $g\ge0$.
+
+Next, we show that $Q(h_x)=0$ for almost every $x$, where $h_x=W(x,\cdot)$. By \eqref{eq:q-definition} and \eqref{eq:regular},
+\begin{equation}\label{eq:row-quadratic-integral}
+\begin{aligned}
+\int_\Omega Q(h_x)\,d\mu(x)
+&=\frac12\int_\Omega\deg_W(x)^2\,d\mu(x)-\int_{\Omega^3}W(x,y)W(x,z)W(y,z)\,d\mu(x)\,d\mu(y)\,d\mu(z)\\[2mm]
+&=2q(W)-\frac12\int_\Omega\deg_W(x)^2\,d\mu(x)=2q(W)-2\tau^2=0.
+\end{aligned}
+\end{equation}
+Since $Q(h_x)\ge0$ for almost every $x$, by \eqref{eq:row-quadratic-integral} we have, for almost every $x$,
+\begin{equation}\label{eq:row-quadratic-zero}
+Q(h_x)=0.
+\end{equation}
+
+We now use \eqref{eq:row-quadratic-zero} to bound $c(x,y)$. Fix a point $x$ such that $Q(h_x)=0$ and $\deg_W(x)=2\tau$. For every bounded $g\ge0$ and every $t>0$, we have
+\begin{equation}\label{eq:quadratic-perturbation}
+0\le Q(h_x+tg)
+=2t\int_\Omega g(y)\bigl(\tau-c(x,y)\bigr)\,d\mu(y)+t^2Q(g).
+\end{equation}
+Dividing \eqref{eq:quadratic-perturbation} by $2t$ and letting $t\to0$ gives
+\[
+\int_\Omega g(y)\bigl(\tau-c(x,y)\bigr)\,d\mu(y)\ge0
+\]
+for every bounded $g\ge0$. Hence
+\begin{equation}\label{eq:codegree-bound}
+c(x,y)\le\tau
+\end{equation}
+for almost every $y$. Moreover,
+\begin{equation}\label{eq:weighted-codegree-zero}
+\int_\Omega W(x,y)\bigl(\tau-c(x,y)\bigr)\,d\mu(y)
+=Q(h_x)=0.
+\end{equation}
+Since the integrand in \eqref{eq:weighted-codegree-zero} is nonnegative almost everywhere by \eqref{eq:codegree-bound}, we obtain
+\begin{equation}\label{eq:codegree-equality}
+c(x,y)=\tau
+\end{equation}
+for almost every $y\in S_x$. This completes Stage~1.
+
+\stage{Stage 2. We show that for almost every $x$, $\mu(S_x)=4\tau$ and $W(x,y)=\frac12$ for almost every $y\in S_x$.}\\
+We first bound $\mu(S_x)$ from above. By \eqref{eq:regular}, for almost every $x$, we have
+\begin{equation}\label{eq:codegree-integral}
+\begin{aligned}
+\int_\Omega c(x,y)\,d\mu(y)
+=\int_\Omega W(x,z)\deg_W(z)\,d\mu(z)
+=2\tau\deg_W(x)=4\tau^2.
+\end{aligned}
+\end{equation}
+Since $c(x,y)\ge0$, by \eqref{eq:codegree-equality} and \eqref{eq:codegree-integral} we have $\tau\mu(S_x)\le4\tau^2$. Thus $\mu(S_x)\le4\tau$.
+
+We next apply the Cauchy--Schwarz inequality to determine the structure of $W(x,\cdot)$. By \eqref{eq:codegree-bound} and Lemma~\ref{lem:rows}, we have $\int_\Omega W(x,y)^2\,d\mu(y)\le\tau$ for almost every $x$. Together with \eqref{eq:regular}, this gives
+\begin{equation}\label{eq:row-CS}
+\begin{aligned}
+4\tau^2
+=\Bigl(\int_{S_x}W(x,y)\,d\mu(y)\Bigr)^2
+\le\mu(S_x)\int_\Omega W(x,y)^2\,d\mu(y)
+\le4\tau^2.
+\end{aligned}
+\end{equation}
+Hence both inequalities in \eqref{eq:row-CS} are equalities. Since $\tau>0$, equality in the second inequality in \eqref{eq:row-CS} gives
+\begin{equation}\label{eq:support-size}
+\mu(S_x)=4\tau.
+\end{equation}
+Equality in the Cauchy--Schwarz inequality implies that $W(x,\cdot)$ is constant almost everywhere on $S_x$. Since $\deg_W(x)=2\tau$, this constant is $2\tau/(4\tau)=1/2$. Thus
+\begin{equation}\label{eq:row-form}
+W(x,\cdot)=\frac12\ind_{S_x}\quad\text{almost everywhere.}
+\end{equation}
+
+\stage{Stage 3. We construct the partition of $\Omega$ from the sets $S_x$.}\\
+We first show that for almost every $(x,y)$ with $W(x,y)>0$, the sets $S_x$ and $S_y$ differ only on a null set. Indeed, by \eqref{eq:codegree-equality} and \eqref{eq:row-form}, for almost every such pair $(x,y)$, we have
+\begin{equation}\label{eq:support-intersection}
+\tau=c(x,y)=\frac14\mu(S_x\cap S_y).
+\end{equation}
+By \eqref{eq:support-size} and \eqref{eq:support-intersection}, we obtain
+\begin{equation}\label{eq:support-agreement}
+\mu(S_x\triangle S_y)=0.
+\end{equation}
+
+Let $\Omega_0$ be the set of all points $x$ that satisfy \eqref{eq:support-size} and \eqref{eq:row-form} and for which $\mu(S_x\triangle S_y)=0$ for almost every $y\in S_x$. By \eqref{eq:support-size}, \eqref{eq:row-form}, \eqref{eq:support-agreement} and Fubini's theorem, $\Omega\setminus\Omega_0$ is a null set.
+
+We now show that each set $S_x$ with $x\in\Omega_0$ gives a part of the desired partition. Fix $x\in\Omega_0$ and let $A=S_x$. By the definition of $\Omega_0$ and \eqref{eq:row-form}, for almost every $y\in A$, we have
+\[
+W(y,\cdot)=\frac12\ind_{S_y}=\frac12\ind_A
+\quad\text{almost everywhere}.
+\]
+Consequently,
+\begin{equation}\label{eq:component}
+W=\frac12\ \text{almost everywhere on } A\times A,
+\qquad
+W=0\ \text{almost everywhere on } A\times(\Omega\setminus A).
+\end{equation}
+
+Finally, we construct the desired partition by successively choosing points $x_1,x_2,\dots$ in $\Omega_0$ and letting $A_i=S_{x_i}$. Let $x_1\in\Omega_0$ be arbitrary. Suppose that $x_1,\dots,x_{i-1}$ have been chosen and that $A_1\cup\dots\cup A_{i-1}$ is not of full measure. By \eqref{eq:component} and the symmetry of $W$, almost every point $x$ outside this union satisfies $\mu(S_x\cap A_j)=0$ for every $j<i$. Hence we can choose such a point $x_i\in\Omega_0$.
+
+Since each $A_i$ has measure $4\tau>0$ by \eqref{eq:support-size} and the sets $A_i$ are pairwise disjoint up to null sets, this construction terminates after finitely many steps. Let $k$ be the number of sets obtained. Since $A_1\cup\dots\cup A_k$ has full measure, we have $4k\tau=1$. Thus $\mu(A_i)=1/k$ for every $i\in[k]$. After a change on null sets, $A_1,\dots,A_k$ form a partition of $\Omega$, and \eqref{eq:Ukform} follows from \eqref{eq:component}.
+\end{proof}
+
+
+\subsection{From graphons to graphs}\label{sec:transfer}
+
+The following lemma relates property $\cQ_k$ to convergence in cut distance.
+\begin{lemma}\label{lem:transfer}
+Let $k\ge1$ be an integer, and let $(G_n)$ be a sequence of graphs with $|V(G_n)|=n$. Then $\dcut(W_{G_n},U_k)\to0$ if and only if $(G_n)$ has property $\cQ_k$.
+\end{lemma}
+
+\begin{proof}
+We first show that property $\cQ_k$ implies $\dcut(W_{G_n},U_k)\to0$.
+Suppose that $(G_n)$ has property $\cQ_k$, with partitions $V(G_n)=V_1\cup\dots\cup V_k$. The cut distance does not depend on the labelling of the vertices. Hence we may assume that each $J_i=\bigcup_{v\in V_i}I_v$ is an interval and that $J_1,\dots,J_k$ follow each other in this order. Let $U'=\frac12\sum_{i=1}^k\ind_{J_i\times J_i}$. By~\ref{Q:size}, we have
+\begin{equation}\label{eq:transfer-step-L1}
+\int_{[0,1]^2}|U'(x,y)-U_k(x,y)|\,d\nu(x)\,d\nu(y)\to0.
+\end{equation}
+It remains to show that $\cutnorm{W_{G_n}-U'}\to0$.
+
+Since $W_{G_n}-U'$ is constant on every square $I_u\times I_v$, the integral of $W_{G_n}-U'$ over $S\times T$ is a bilinear function of the numbers $\nu(S\cap I_u)$ and $\nu(T\cap I_v)$. Thus its absolute value is maximized when $S$ and $T$ are unions of intervals $I_v$. For $S=\bigcup_{v\in A}I_v$ and $T=\bigcup_{v\in A'}I_v$, we have
+\begin{equation}\label{eq:transfer-step-integral}
+\begin{aligned}
+&\int_{S\times T}\bigl(W_{G_n}(x,y)-U'(x,y)\bigr)\,d\nu(x)\,d\nu(y)\\[2mm]
+&\qquad=\frac1{n^2}\sum_{i,j=1}^k
+\Bigl(e_{G_n}(A\cap V_i,A'\cap V_j)
+-\frac12\ind_{\{i=j\}}|A\cap V_i|\,|A'\cap V_i|\Bigr).
+\end{aligned}
+\end{equation}
+By~\ref{Q:between} and~\ref{Q:inside}, the right side of \eqref{eq:transfer-step-integral} is $o(1)$ uniformly over all $A,A'\subseteq V(G_n)$. Hence $\cutnorm{W_{G_n}-U'}\to0$, and consequently, by \eqref{eq:transfer-step-L1}, $\dcut(W_{G_n},U_k)\to0$.
+
+Conversely, suppose that $\varepsilon_n=\dcut(W_{G_n},U_k)+1/n$ tends to $0$. Fix $n$, and write $G=G_n$ and $\varepsilon=\varepsilon_n$. By \eqref{eq:cut-distance}, there are measure-preserving maps $\phi,\psi\colon\Omega\to[0,1]$ such that
+\begin{equation}\label{eq:transfer-initial-cut}
+\cutnorm{W_G^\phi-U_k^\psi}\le\varepsilon.
+\end{equation} For every $v\in V(G)$ and every $i\in[k]$, let
+\[
+C_v=\phi^{-1}(I_v),
+\qquad
+B_i=\psi^{-1}\left(\left[\frac{i-1}k,\frac ik\right)\right).
+\]
+Then $W_G^\phi$ equals $\ind_{\{uv\in E(G)\}}$ on $C_u\times C_v$, and $U_k^\psi=\frac12\sum_{i=1}^k\ind_{B_i\times B_i}$ almost everywhere. Define
+\[
+p_i(v)=n\,\mu(C_v\cap B_i),
+\qquad
+\rho_i(v)=\int_{B_i}W_G^\phi(x,y)\,d\mu(y)
+\quad(x\in C_v).
+\]
+Since $W_G^\phi$ is constant on every $C_u\times C_v$, the value of $\rho_i(v)$ does not depend on the choice of $x\in C_v$. Moreover, $\sum_{i=1}^kp_i(v)=1$.
+
+We first show that, for most vertices $v$, almost all of $C_v$ lies in a single set $B_i$. Fix distinct indices $i,j\in[k]$. Applying \eqref{eq:transfer-initial-cut} to $B_j\times B_i$ gives
+\begin{equation}\label{eq:transfer-cross-degree}
+\frac1n\sum_{v\in V(G)}p_j(v)\rho_i(v)\le\varepsilon.
+\end{equation}
+We also apply \eqref{eq:transfer-initial-cut} to $S\times B_i$, where $S$ is the union of the sets $C_v\cap B_i$ over all vertices $v$ with $\rho_i(v)\ge1/(2k)$. Applying \eqref{eq:transfer-initial-cut} to the union over all vertices $v$ with $\rho_i(v)<1/(2k)$ gives
+\begin{equation}\label{eq:transfer-inner-degree}
+\frac1n\sum_{v\in V(G)}p_i(v)
+\left|\rho_i(v)-\frac1{2k}\right|\le2\varepsilon.
+\end{equation}
+Since $\rho+|\rho-1/(2k)|\ge1/(2k)$ for every real $\rho$, we have
+\begin{equation}\label{eq:transfer-pointwise-overlap}
+\frac1{2k}\min\{p_i(v),p_j(v)\}
+\le p_i(v)\left|\rho_i(v)-\frac1{2k}\right|
++p_j(v)\rho_i(v).
+\end{equation}
+Summing \eqref{eq:transfer-pointwise-overlap} over all vertices and using \eqref{eq:transfer-cross-degree} and \eqref{eq:transfer-inner-degree}, we obtain
+\begin{equation}\label{eq:transfer-overlap}
+\frac1n\sum_{v\in V(G)}\min\{p_i(v),p_j(v)\}
+\le6k\varepsilon.
+\end{equation}
+
+Next, we use \eqref{eq:transfer-overlap} to construct a partition of $V(G)$.
+For each vertex $v$, choose an index $i(v)\in[k]$ such that $p_{i(v)}(v)=\max_{i\in[k]}p_i(v)$. For every $i\in[k]$, let
+\[
+V_i=\{v\in V(G):i(v)=i\},
+\qquad
+B_i'=\bigcup_{v\in V_i}C_v.
+\]
+Let $L=\bigcup_{v\in V(G)}(C_v\setminus B_{i(v)})$. Then $B_i\triangle B_i'\subseteq L$ up to a null set for every $i\in[k]$. Since $p_{i(v)}(v)$ is the largest of $p_1(v),\dots,p_k(v)$, we have
+\begin{equation}\label{eq:transfer-pointwise-rounding}
+1-p_{i(v)}(v)
+\le\sum_{1\le i<j\le k}\min\{p_i(v),p_j(v)\}.
+\end{equation}
+Consequently, by \eqref{eq:transfer-pointwise-rounding} and \eqref{eq:transfer-overlap},
+\begin{equation}\label{eq:transfer-rounding}
+\begin{aligned}
+\mu(L)
+&=\frac1n\sum_{v\in V(G)}\bigl(1-p_{i(v)}(v)\bigr)\le\frac1n\sum_{v\in V(G)}
+\sum_{1\le i<j\le k}\min\{p_i(v),p_j(v)\}\le3k^3\varepsilon.
+\end{aligned}
+\end{equation}
+
+We now approximate $W_G^\phi$ by the graphon determined by the sets $B_1',\dots,B_k'$.
+Let $U'=\frac12\sum_{i=1}^k\ind_{B_i'\times B_i'}$. Since $B_i\triangle B_i'\subseteq L$ up to a null set for every $i$, the graphons $U'$ and $U_k^\psi$ agree almost everywhere outside $(L\times\Omega)\cup(\Omega\times L)$. Moreover, $|U'-U_k^\psi|\le1/2$. Hence, by \eqref{eq:transfer-rounding},
+\begin{equation}\label{eq:transfer-rounded-L1}
+\int_{\Omega^2}|U'(x,y)-U_k^\psi(x,y)|\,d\mu(x)\,d\mu(y)
+\le\mu(L)\le3k^3\varepsilon.
+\end{equation}
+By the triangle inequality, \eqref{eq:transfer-initial-cut} and \eqref{eq:transfer-rounded-L1},
+\begin{equation}\label{eq:transfer-rounded-cut}
+\begin{aligned}
+\cutnorm{W_G^\phi-U'}
+&\le\cutnorm{W_G^\phi-U_k^\psi}
++\cutnorm{U_k^\psi-U'}\\[2mm]
+&\le(1+3k^3)\varepsilon.
+\end{aligned}
+\end{equation}
+
+Finally, we verify that the partition $V_1,\dots,V_k$ satisfies property $\cQ_k$.
+Since $\mu(B_i)=1/k$ and $\mu(B_i')=|V_i|/n$, we obtain from \eqref{eq:transfer-rounding}
+\[
+\left|\frac{|V_i|}{n}-\frac1k\right|
+=|\mu(B_i')-\mu(B_i)|
+\le\mu(L)\le3k^3\varepsilon.
+\]
+Thus~\ref{Q:size} holds as $\varepsilon_n\to0$.
+
+To verify~\ref{Q:between} and~\ref{Q:inside}, let $A\subseteq V_i$ and $A'\subseteq V_j$, and let $S=\bigcup_{v\in A}C_v$ and $T=\bigcup_{v\in A'}C_v$. By the definitions of $W_G^\phi$ and $U'$, we have
+\begin{equation}\label{eq:transfer-edge-integral}
+\begin{aligned}
+&\int_{S\times T}\bigl(W_G^\phi(x,y)-U'(x,y)\bigr)\,d\mu(x)\,d\mu(y)\\[2mm]
+&\qquad=\frac1{n^2}
+\Bigl(e_G(A,A')-\frac12\ind_{\{i=j\}}|A|\,|A'|\Bigr).
+\end{aligned}
+\end{equation}
+By \eqref{eq:transfer-rounded-cut}, the absolute value of the left side of \eqref{eq:transfer-edge-integral} is at most $(1+3k^3)\varepsilon$. Therefore, if $i\ne j$, taking $A=V_i$ and $A'=V_j$ gives
+\[
+e_G(V_i,V_j)\le(1+3k^3)\varepsilon n^2.
+\]
+If $i=j$, we obtain
+\[
+\max_{A,A'\subseteq V_i}
+\left|e_G(A,A')-\frac12|A|\,|A'|\right|
+\le(1+3k^3)\varepsilon n^2.
+\]
+Since $\varepsilon_n\to0$, conditions~\ref{Q:between} and~\ref{Q:inside} hold. This completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure}]
+Suppose that $\tau(G_n)=(\delta+o(1))n^2$ and $\tau(G_n)^2=(1+o(1))nP(G_n)$. By Lemma~\ref{lem:graphs}, $\tau(W_{G_n})\to\delta$ and $q(W_{G_n})\to\delta^2$. Let $W$ be the limit of a subsequence of $(W_{G_n})$ that converges in $\dcut$. By Lemma~\ref{lem:continuity}, $\tau(W)=\delta>0$ and $q(W)=\delta^2=\tau(W)^2$. By Proposition~\ref{prop:rigidity}, $\delta=1/(4k)$ for an integer $k\ge1$, and $\dcut(W,U_k)=0$. The integer $k$ is determined by $\delta$. Thus every convergent subsequence of $(W_{G_n})$ has the limit $U_k$, and by compactness $\dcut(W_{G_n},U_k)\to0$. Lemma~\ref{lem:transfer} gives property $\cQ_k$.
+
+Conversely, suppose that $\delta=1/(4k)$ for some integer $k\ge1$ and $(G_n)$ has property $\cQ_k$. By Lemma~\ref{lem:transfer}, $\dcut(W_{G_n},U_k)\to0$. By Lemma~\ref{lem:continuity} and Proposition~\ref{prop:rigidity}, $\tau(W_{G_n})\to1/(4k)=\delta$ and $q(W_{G_n})\to1/(16k^2)=\delta^2$. By Lemma~\ref{lem:graphs}, $\tau(G_n)=(\delta+o(1))n^2$ and $\tau(G_n)^2=(1+o(1))nP(G_n)$.
+\end{proof}
+
+\section{Concluding remarks}
+All the results of this paper follow from studying how the cost of a partition changes under local operations.  The identity \eqref{eq:identity} gives both the sharp inequality \eqref{eq:main} and the algorithm of Theorem~\ref{thm:algorithm}, and its graphon analogue \eqref{eq:graphon-identity} is the starting point for the characterization of the asymptotic equality cases in Theorem~\ref{thm:structure}. We close the paper with two remarks.
+
+We first explain why the operations \Op1, \Op2, \Op3 and \Op4 enter \eqref{eq:identity} with the weights $1,1,1,2$. The proof of Lemma~\ref{lem:identity} rests on the three-vertex identity \eqref{eq:triple}. Summed over all three-element sets $T$, it gives \eqref{eq:contribution-not-containing}, and this is the source of the term $\sum_{v\in V(G)}d_D(v)^2$ to which the Cauchy--Schwarz inequality is applied in Lemma~\ref{lem:local}. We show that, once the four operations are fixed, \eqref{eq:triple} uniquely determines the weights.
+
+Suppose that \Op{$j$} has weight $w_j$ for $j\in\{1,2,3,4\}$. For a three-element set $T=\{x,y,z\}$, define $c_w(T)$ in the same way as $c(T)$ in the proof of Lemma~\ref{lem:identity}, but with weights $w_1,w_2,w_3,w_4$. Each pair $e\in\binom{T}{2}$ contributes $w_j s(e)$ to $c_w(T)$ if \Op{$j$} at the unique vertex in $T\setminus e$ changes $e$. Recall that $s(e)=-1$ if $e\in E(D)$ and $s(e)=1$ otherwise. We require that
+\[
+c_w(T)=4\cdot\ind_{\{G[T]\cong P_3\}}-2\binom{|E(D[T])|}{2}
+\]
+for every graph $G$, every partition $\cP$ and every three-element set $T\subseteq V(G)$. We now determine the weights by considering four configurations.
+
+First, suppose that $x,y,z$ lie in one block and that $G[T]$ has no edges. Then each pair of $T$ is an edge of $D$, and it is changed only by \Op4 at the third vertex. Thus $c_w(T)=-3w_4$. Since $|E(D[T])|=3$, the right side is $-6$, and so
+\begin{equation}\label{eq:weight-four}
+3w_4=6.
+\end{equation}
+Second, suppose that $x,y,z$ lie in three different blocks and that $G[T]$ is the path with centre $x$. Then only the pair $yz$ is changed, namely by \Op1 and \Op2 at $x$, and $yz\notin E(D)$. Thus $c_w(T)=w_1+w_2$. Since $|E(D[T])|=2$, the right side is $4-2=2$, and so
+\begin{equation}\label{eq:weight-one-two}
+w_1+w_2=2.
+\end{equation}
+Finally, suppose that $x$ and $y$ lie in one block and $z$ lies in another, and that $xz\in E(G)$ and $yz\notin E(G)$. Then \Op2 at $x$ changes the pair $yz$, which is not an edge of $D$. The operations \Op1, \Op2 and \Op3 at $z$ change the pair $xy$. The pair $xz$ is not changed. If $xy\notin E(G)$, then $xy\in E(D)$, so $c_w(T)=w_2-(w_1+w_2+w_3)$, while the right side is $-2$ because $E(D[T])=\{xy,xz\}$. If $xy\in E(G)$, then $xy\notin E(D)$, so $c_w(T)=w_2+(w_1+w_2+w_3)$, while the right side is $4$ because $G[T]\cong P_3$ and $E(D[T])=\{xz\}$. Hence
+\begin{equation}\label{eq:weight-mixed}
+w_1+w_3=2\qquad\text{and}\qquad w_1+2w_2+w_3=4.
+\end{equation}
+The equations \eqref{eq:weight-four}, \eqref{eq:weight-one-two} and \eqref{eq:weight-mixed} have the unique solution $w_1=w_2=w_3=1$ and $w_4=2$. Conversely, the proof of Lemma~\ref{lem:identity} shows that with these weights \eqref{eq:triple} holds in every configuration. Thus the weights in \eqref{eq:identity} are determined by the three-vertex identity \eqref{eq:triple}.
+
+%%%%%%%%%%%%%%%%%%%%%%
+The second remark concerns a direction for further research. For every graph $G$ on $n$ vertices, both the empty graph and the complete graph are cluster graphs. Hence
+\[
+\tau(G)\le \min\left\{e(G),\binom{n}{2}-e(G)\right\}\le \frac{n(n-1)}{4}.
+\]
+For $0<\delta\le 1/4$, let $f(\delta)$ be the smallest real number $p$ such that, for every sufficiently large $n$, there exists a graph $G$ on $n$ vertices satisfying
+\begin{equation}\label{eq:extremal-asymptotics}
+\tau(G)=(\delta+o(1))n^2 \quad\text{and}\quad P(G)=(p+o(1))n^3.
+\end{equation}
+Theorem~\ref{thm:main} gives $f(\delta)\ge\delta^2$. Theorem~\ref{thm:structure} shows that equality holds if and only if $\delta=1/(4k)$ for some integer $k\ge1$, and characterizes the corresponding asymptotically extremal graphs. The above results suggest the natural problem of determining $f(\delta)$ for all other values of $\delta$.
+
+Theorem~\ref{thm:structure} suggests considering disjoint unions of quasirandom graphs of density $1/2$, not necessarily of the same order. Let $G$ be the disjoint union of $m$ such graphs of orders $(x_i+o(1))n$, where $\sum_{i=1}^m x_i=1$. Then
+\begin{equation}\label{eq:quasirandom-union-asymptotics}
+\tau(G)=\left(\frac14\sum_{i=1}^m x_i^2+o(1)\right)n^2
+\quad\text{and}\quad
+P(G)=\left(\frac1{16}\sum_{i=1}^m x_i^3+o(1)\right)n^3.
+\end{equation}
+
+Thus, by \eqref{eq:extremal-asymptotics} and \eqref{eq:quasirandom-union-asymptotics}, we seek to minimize $\sum_{i=1}^m x_i^3$ subject to $\sum_{i=1}^m x_i=1$, $\sum_{i=1}^m x_i^2=4\delta$ and $x_i\ge0$. Let $(x_1,\dots,x_m)$ be a minimizer. If all positive $x_i$ are equal, then we obtain the asymptotic equality cases described in Theorem~\ref{thm:structure}. Otherwise, by the method of Lagrange multipliers, there exist real numbers $\lambda$ and $\mu$ such that $3x_i^2=\lambda+2\mu x_i$ for every $i$ with $x_i>0$. Thus the positive $x_i$ take exactly two distinct values, say $a>b>0$, and $2\mu=3(a+b)$. Suppose that $b$ occurs at least twice. Since $a$ occurs at least once, we can choose three distinct entries with values $a,b,b$.
+For sufficiently small $\varepsilon>0$, replace three entries $(a,b,b)$ by $(a-2\varepsilon,b+\varepsilon+t,b+\varepsilon-t)$, where $t=\sqrt{2(a-b)\varepsilon-3\varepsilon^2}$. The sum and the sum of squares of the three entries remain unchanged. However,
+\[
+(a-2\varepsilon)^3+(b+\varepsilon+t)^3+(b+\varepsilon-t)^3-a^3-2b^3
+=-6\varepsilon(a-b-2\varepsilon)^2<0,
+\]
+contradicting the minimality of $(x_1,\dots,x_m)$. Hence $b$ occurs at most once.
+This motivates the following problem.
+
+\begin{problem}\label{prob:extremal}
+Let $k\ge1$ be an integer and $1/(4(k+1))\le\delta\le1/(4k)$. Let $a\ge b\ge0$ satisfy $ka+b=1$ and $ka^2+b^2=4\delta$. Does the equality $f(\delta)=(ka^3+b^3)/16$ hold?
+\end{problem}
+If the answer is affirmative, then an asymptotically extremal graph is the disjoint union of $k$ quasirandom graphs of order $(a+o(1))n$ and, if $b>0$, one quasirandom graph of order $(b+o(1))n$, all of density $1/2$.
+
+\begin{thebibliography}{99}
+
+\bibitem{ACN}
+N. Ailon, M. Charikar and A. Newman, \emph{Aggregating inconsistent information: ranking and clustering}, J. ACM \textbf{55} (2008), no.~5, Art.~23, 27~pp.
+
+% \bibitem{Al}
+% N. Alon, \emph{Testing subgraphs in large graphs}, Random Structures Algorithms \textbf{21} (2002), no.~3--4, 359--370.
+
+\bibitem{AFKS}
+N. Alon, E. Fischer, M. Krivelevich and M. Szegedy, \emph{Efficient testing of large graphs}, Combinatorica \textbf{20} (2000), no.~4, 451--476.
+
+% \bibitem{AF}
+% N. Alon and J. Fox, \emph{Easily testable graph properties}, Combin. Probab. Comput. \textbf{24} (2015), no.~4, 646--657.
+
+% \bibitem{AS}
+% N. Alon and A. Shapira, \emph{A characterization of easily testable induced subgraphs}, Combin. Probab. Comput. \textbf{15} (2006), no.~6, 791--805.
+
+% \bibitem{ASt}
+% N. Alon and U. Stav, \emph{What is the furthest graph from a hereditary property?}, Random Structures Algorithms \textbf{33} (2008), no.~1, 87--104.
+
+% \bibitem{AKM}
+% M. Axenovich, A. K\'ezdy and R. Martin, \emph{On the editing distance of graphs}, J. Graph Theory \textbf{58} (2008), no.~2, 123--138.
+
+\bibitem{BBC}
+N. Bansal, A. Blum and S. Chawla, \emph{Correlation clustering}, Mach. Learn. \textbf{56} (2004), no.~1--3, 89--113.
+
+\bibitem{BSY}
+A. Ben-Dor, R. Shamir and Z. Yakhini, \emph{Clustering gene expression patterns}, J. Comput. Biol. \textbf{6} (1999), no.~3--4, 281--297.
+
+% \bibitem{BCLSV}
+% C. Borgs, J. T. Chayes, L. Lov\'asz, V. T. S\'os and K. Vesztergombi, \emph{Convergent sequences of dense graphs I: Subgraph frequencies, metric properties and testing}, Adv. Math. \textbf{219} (2008), no.~6, 1801--1851.
+
+\bibitem{CCLLNV}
+N. Cao, V. Cohen-Addad, E. Lee, S. Li, A. Newman and L. Vogl, \emph{Understanding the cluster linear program for correlation clustering}, in Proc. 56th Annu. ACM Symp. Theory Comput. (STOC 2024), ACM, New York, 2024, pp.~1605--1616.
+
+\bibitem{CH}
+D. Cartwright and F. Harary, \emph{Structural balance: a generalization of Heider's theory}, Psychol. Rev. \textbf{63} (1956), no.~5, 277--293.
+
+\bibitem{CGuW}
+M. Charikar, V. Guruswami and A. Wirth, \emph{Clustering with qualitative information}, J. Comput. System Sci. \textbf{71} (2005), no.~3, 360--383.
+
+\bibitem{CMSY}
+S. Chawla, K. Makarychev, T. Schramm and G. Yaroslavtsev, \emph{Near optimal LP rounding algorithm for correlation clustering on complete and complete $k$-partite graphs}, in Proc. 47th Annu. ACM Symp. Theory Comput. (STOC 2015), ACM, New York, 2015, pp.~219--228.
+
+\bibitem{CM}
+J. Chen and J. Meng, \emph{A $2k$ kernel for the cluster editing problem}, J. Comput. System Sci. \textbf{78} (2012), no.~1, 211--220.
+
+\bibitem{CGW}
+F. R. K. Chung, R. L. Graham and R. M. Wilson, \emph{Quasi-random graphs}, Combinatorica \textbf{9} (1989), no.~4, 345--362.
+
+\bibitem{CLLN}
+V. Cohen-Addad, E. Lee, S. Li and A. Newman, \emph{Handling correlated rounding error via preclustering: a 1.73-approximation for correlation clustering}, in Proc. 64th Annu. IEEE Symp. Found. Comput. Sci. (FOCS 2023), IEEE, 2023, pp.~1082--1104.
+
+\bibitem{CLN}
+V. Cohen-Addad, E. Lee and A. Newman, \emph{Correlation clustering with Sherali--Adams}, in Proc. 63rd Annu. IEEE Symp. Found. Comput. Sci. (FOCS 2022), IEEE, 2022, pp.~651--661.
+
+% \bibitem{CLPTYZ}
+% V. Cohen-Addad, D. R. Lolck, M. Pilipczuk, M. Thorup, S. Yan and H. Zhang, \emph{Combinatorial correlation clustering}, in Proc. 56th Annu. ACM Symp. Theory Comput. (STOC 2024), ACM, New York, 2024, pp.~1617--1628.
+
+% \bibitem{CF}
+% D. Conlon and J. Fox, \emph{Bounds for graph regularity and removal lemmas}, Geom. Funct. Anal. \textbf{22} (2012), no.~5, 1191--1256.
+
+% \bibitem{CFs}
+% D. Conlon and J. Fox, \emph{Graph removal lemmas}, in Surveys in Combinatorics 2013, London Math. Soc. Lecture Note Ser., vol.~409, Cambridge Univ. Press, Cambridge, 2013, pp.~1--50.
+
+\bibitem{D}
+J. A. Davis, \emph{Clustering and structural balance in graphs}, Hum. Relat. \textbf{20} (1967), no.~2, 181--187.
+
+% \bibitem{EFPS}
+% P. Erd\H{o}s, R. Faudree, J. Pach and J. Spencer, \emph{How to make a graph bipartite}, J. Combin. Theory Ser. B \textbf{45} (1988), no.~1, 86--98.
+
+% \bibitem{EGS}
+% P. Erd\H{o}s, E. Gy\H{o}ri and M. Simonovits, \emph{How many edges should be deleted to make a triangle-free graph bipartite?}, in Sets, Graphs and Numbers (Budapest, 1991), Colloq. Math. Soc. J\'anos Bolyai, vol.~60, North-Holland, Amsterdam, 1992, pp.~239--263.
+
+\bibitem{Folland}
+G. B. Folland, \emph{Real Analysis: Modern Techniques and Their Applications}, 2nd ed., John Wiley \& Sons, New York, 1999.
+
+\bibitem{FKPPV}
+F. V. Fomin, S. Kratsch, M. Pilipczuk, M. Pilipczuk and Y. Villanger, \emph{Tight bounds for parameterized complexity of Cluster Editing with a small number of clusters}, J. Comput. System Sci. \textbf{80} (2014), no.~7, 1430--1447.
+
+% \bibitem{F}
+% J. Fox, \emph{A new proof of the graph removal lemma}, Ann. of Math. (2) \textbf{174} (2011), no.~1, 561--579.
+
+% \bibitem{FL}
+% J. Fox and L. M. Lov\'asz, \emph{A tight bound for Green's arithmetic triangle removal lemma in vector spaces}, Adv. Math. \textbf{321} (2017), 287--297.
+
+% \bibitem{GS}
+% L. Gishboliner and A. Shapira, \emph{Efficient removal without efficient regularity}, Combinatorica \textbf{39} (2019), no.~3, 639--658.
+
+\bibitem{GGR}
+O. Goldreich, S. Goldwasser and D. Ron, \emph{Property testing and its connection to learning and approximation}, J. ACM \textbf{45} (1998), no.~4, 653--750.
+
+\bibitem{GR}
+O. Goldreich and D. Ron, \emph{On proximity-oblivious testing}, SIAM J. Comput. \textbf{40} (2011), no.~2, 534--566.
+
+\bibitem{GGHN}
+J. Gramm, J. Guo, F. H\"uffner and R. Niedermeier, \emph{Graph-modeled data clustering: exact algorithms for clique generation}, Theory Comput. Syst. \textbf{38} (2005), no.~4, 373--392.
+
+\bibitem{KM}
+M. K\v{r}iv\'anek and J. Mor\'avek, \emph{NP-hard problems in hierarchical-tree clustering}, Acta Inform. \textbf{23} (1986), no.~3, 311--323.
+
+\bibitem{LPS}
+S. Li, M. Pilipczuk and M. Sorge, \emph{Cluster editing parameterized above modification-disjoint $P_3$-packings}, ACM Trans. Algorithms \textbf{20} (2024), no.~1, Art.~3, 43~pp.
+
+\bibitem{L}
+L. Lov\'asz, \emph{Large networks and graph limits}, Amer. Math. Soc. Colloq. Publ., vol.~60, Amer. Math. Soc., Providence, RI, 2012.
+
+% \bibitem{LSlim}
+% L. Lov\'asz and B. Szegedy, \emph{Limits of dense graph sequences}, J. Combin. Theory Ser. B \textbf{96} (2006), no.~6, 933--957.
+
+\bibitem{LS}
+L. Lov\'asz and B. Szegedy, \emph{Szemer\'edi's lemma for the analyst}, Geom. Funct. Anal. \textbf{17} (2007), no.~1, 252--270.
+
+\bibitem{N}
+V. Nikiforov, \emph{The number of cliques in graphs of given order and size}, Trans. Amer. Math. Soc. \textbf{363} (2011), no.~3, 1599--1618.
+
+% \bibitem{PR}
+% O. Pikhurko and A. Razborov, \emph{Asymptotic structure of graphs with the minimum number of triangles}, Combin. Probab. Comput. \textbf{26} (2017), no.~1, 138--160.
+
+\bibitem{R}
+A. A. Razborov, \emph{On the minimal density of triangles in graphs}, Combin. Probab. Comput. \textbf{17} (2008), no.~4, 603--618.
+
+\bibitem{Re}
+C. Reiher, \emph{The clique density theorem}, Ann. of Math. (2) \textbf{184} (2016), no.~3, 683--707.
+
+\bibitem{RSz}
+I. Z. Ruzsa and E. Szemer\'edi, \emph{Triple systems with no six points carrying three triangles}, in Combinatorics (Proc. Fifth Hungarian Colloq., Keszthely, 1976), Vol.~II, Colloq. Math. Soc. J\'anos Bolyai, vol.~18, North-Holland, Amsterdam--New York, 1978, pp.~939--945.
+
+\bibitem{SST}
+R. Shamir, R. Sharan and D. Tsur, \emph{Cluster graph modification problems}, Discrete Appl. Math. \textbf{144} (2004), no.~1--2, 173--182.
+
+% \bibitem{S}
+% B. Sudakov, \emph{Making a $K_4$-free graph bipartite}, Combinatorica \textbf{27} (2007), no.~4, 509--518.
+
+\bibitem{Z}
+C. T. Zahn, Jr., \emph{Approximating symmetric relations by equivalence relations}, J. Soc. Indust. Appl. Math. \textbf{12} (1964), no.~4, 840--847.
+
+\end{thebibliography}
+
+\end{document}

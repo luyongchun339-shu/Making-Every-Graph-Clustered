@@ -1,0 +1,54 @@
+Making Every Graph Clustered — Lean verification record
+
+Verification date: 2026-12-04
+Paper source SHA-256: 48bc5f3f210f339ca1ccbc39542d0339077a1ccfb59086c7ad973596ee3c7bb5
+Graphon revision: 9f7be59fa754d260a544b4cfd83d6a5b94f7552e
+Mathlib revision: 81a5d257c8e410db227a6665ed08f64fea08e997
+Checked all 12 dependency revisions in lake-manifest.json against clean tracked working trees.
+Each project proof module was elaborated from source in an isolated build directory.
+Pinned external dependency checkouts and their build caches were reused.
+The compiled project was then checked using Audit.lean and replayed using Lean.Environment.replay in an environment initially containing only external packages.
+The released proof sources, configuration, verifier, and examples match the tested bytes.
+The source archive contains no compiled project modules.
+The 16 labelled theorem, lemma, and proposition environments are indexed in COVERAGE.md.
+Lean linter/style and deprecation warnings do not affect the kernel result.
+
+All 115 project modules are reachable from the audit.
+Lean (version 4.32.0, x86_64-unknown-linux-gnu, commit 8c9756b28d64dab099da31a4c09229a9e6a2ef35, Release)
+Build completed successfully (3851 jobs).
+Lean source lines in the 115 project library modules: 13147
+Source scan: no sorry, sorryAx, admit, custom axiom, or native_decide tokens in project library sources.
+
+Audited 2742 project declarations, including 2094 theorem declarations.
+Transitive axioms: [Quot.sound, Classical.choice, propext].
+'ClusterAnalysis.finite_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.best_real_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.deterministic_algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.finite_structure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.structure_necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.exists_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.graphon_counting_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.graphon_no_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.positive_equality_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.cutDistance_iff_propertyQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.extremalPathDensity_equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Graphon.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Graphon.homDensity_sub_le_of_cutDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.varying_graphon_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.homDensity_common_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.densities_common_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.balanced_graphon_values_and_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.unequal_union_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.Random.random_ratio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.proposed_profile_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustered.Graph.solveEdits_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.Completion.exists_optimal_completed_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClusterAnalysis.Completion.rigidity_completed_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+P3 | edges=2, P=1, labels=#[0, 0, 2], cost=1, edits=[(1, 2)], updates=1, candidates inspected=14
+Two disjoint edges | edges=2, P=0, labels=#[0, 0, 2, 2], cost=0, edits=[], updates=2, candidates inspected=12
+
+Lean kernel replay in import order: exit 0; 115 module names matched the released project modules.
+python3 verify.py --kernel-replay: exit 0.
+
+SHA256SUMS in the archive lists the per-file digests.
